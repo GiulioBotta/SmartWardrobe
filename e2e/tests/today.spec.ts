@@ -71,7 +71,7 @@ test('repeats a past look and logs hand-picked pieces as worn today', async ({ p
   // Wearly opens on "Oggi" (/dashboard) right after login.
   await login(page);
   await expect(page.getByRole('heading', { name: 'Cosa indossi oggi?' })).toBeVisible();
-  await expect(page.getByText('Non hai ancora registrato niente.')).toBeVisible();
+  await expect(page.getByText('Non hai ancora registrato niente')).toBeVisible();
   await expect(page.getByText('Indossati di recente')).toBeVisible();
 
   await page.getByRole('button', { name: 'Rimetti un look' }).click();

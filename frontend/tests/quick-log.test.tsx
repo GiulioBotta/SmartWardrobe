@@ -9,6 +9,7 @@ import {
   pendingForToday,
   skipSuggestion,
   slotOf,
+  undoWearToday,
   wearSuggestionToday,
   wornToday,
 } from '@/lib/quick-log'
@@ -88,6 +89,13 @@ describe('logging calls', () => {
     const calls = vi.mocked(global.fetch).mock.calls
     expect(calls.map((c) => c[0])).toEqual(['/api/v1/outfits/o1/accept', '/api/v1/outfits/o1/feedback'])
     expect(JSON.parse(calls[1][1]!.body as string)).toEqual({ accepted: true, worn: true, actually_worn: true })
+  })
+
+  it('takes back a wear logged today', async () => {
+    vi.mocked(global.fetch).mockImplementation(ok)
+    await undoWearToday('o1')
+    const [url, init] = vi.mocked(global.fetch).mock.calls[0]
+    expect([init!.method, url]).toEqual(['DELETE', '/api/v1/outfits/o1/wear'])
   })
 
   it('logs picked pieces through the Studio as worn today', async () => {

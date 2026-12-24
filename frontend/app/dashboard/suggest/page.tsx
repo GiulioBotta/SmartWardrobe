@@ -8,7 +8,6 @@ import { useSession } from 'next-auth/react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   Shirt,
-  Sparkles,
   RefreshCw,
   ThumbsUp,
   ThumbsDown,
@@ -25,7 +24,6 @@ import {
   Cloudy,
   CloudSun,
   Snowflake,
-  CalendarDays,
   CloudLightning,
   Layers,
   CalendarCheck,
@@ -47,8 +45,7 @@ import { SwapItemDialog } from '@/components/suggest/swap-item-dialog';
 import { useFeatures } from '@/lib/hooks/use-features';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { invalidateEveryItemWearCache } from '@/lib/hooks/cache-invalidation';
-import { queryKeys } from '@/lib/hooks/query-keys';
+import { invalidateEveryItemWearCache, invalidateOutfitCaches } from '@/lib/hooks/cache-invalidation';
 import { wearSuggestionToday } from '@/lib/quick-log';
 import { EMPTY_FILTERS, OutfitFilters, toRequestFilters } from '@/lib/suggest-filters';
 import { useOccasionLabel, useWeatherConditionLabel, useTypeLabel } from '@/lib/hooks/use-translated-constants';
@@ -78,14 +75,6 @@ function getWeatherIcon(condition: string, isDay: boolean) {
   if (c.includes('cloud') && c.includes('part')) return <CloudSun className="h-8 w-8" />;
   if (c.includes('cloud') || c.includes('overcast')) return <Cloudy className="h-8 w-8" />;
   return isDay ? <Sun className="h-8 w-8" /> : <Cloud className="h-8 w-8" />;
-}
-
-// Get time-based greeting key
-function getGreetingKey(): string {
-  const hour = new Date().getHours();
-  if (hour < 12) return 'greeting.morning';
-  if (hour < 17) return 'greeting.afternoon';
-  return 'greeting.evening';
 }
 
 // Get weather-based outfit hint key
@@ -207,7 +196,7 @@ function WeatherOverrideSection({
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
       <CollapsibleTrigger asChild>
-        <button className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+        <button className="flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
           <ChevronDown className={cn('h-4 w-4 transition-transform', isOpen && 'rotate-180')} />
           <span>{weather ? t('weatherOverride.active') : t('weatherOverride.overrideWeather')}</span>
           {weather && (
@@ -227,7 +216,7 @@ function WeatherOverrideSection({
               </Button>
             )}
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {conditions.map((c) => (
               <button
                 key={c.value}
@@ -238,7 +227,7 @@ function WeatherOverrideSection({
                   })
                 }
                 className={cn(
-                  'flex items-center gap-2 px-3 py-2 rounded-lg border transition-all',
+                  'flex min-h-11 items-center gap-2 px-3 py-2 rounded-lg border transition-colors',
                   weather?.condition === c.value
                     ? 'border-primary bg-primary/10 text-primary'
                     : 'border-muted bg-background hover:border-primary/50'
@@ -272,6 +261,50 @@ function WeatherOverrideSection({
   );
 }
 
+// Wearing it today is what the page is for, so it leads; the opinions sit under it.
+function OutfitActions({
+  t,
+  acceptLabel,
+  onAccept,
+  onReject,
+  onWearToday,
+}: {
+  t: Translator;
+  acceptLabel: string;
+  onAccept?: () => void;
+  onReject?: () => void;
+  onWearToday?: () => void;
+}) {
+  const tLog = useTranslations('quickLog');
+  return (
+    <div className="flex flex-wrap gap-2">
+      {onWearToday && (
+        <Button size="lg" onClick={onWearToday} className="w-full gap-2">
+          <CalendarCheck className="h-4 w-4" />
+          {tLog('wearToday')}
+        </Button>
+      )}
+      {onAccept && (
+        <Button variant="outline" size="lg" onClick={onAccept} className="flex-1 gap-2 px-3">
+          <ThumbsUp className="h-4 w-4" />
+          {acceptLabel}
+        </Button>
+      )}
+      {onReject && (
+        <Button
+          variant="ghost"
+          size="lg"
+          onClick={onReject}
+          className="flex-1 gap-2 px-3 text-muted-foreground"
+        >
+          <ThumbsDown className="h-4 w-4" />
+          {t('dismissOutfit')}
+        </Button>
+      )}
+    </div>
+  );
+}
+
 function OutfitCard({
   outfit,
   baseItemIds,
@@ -298,27 +331,22 @@ function OutfitCard({
 }) {
   const typeLabel = useTypeLabel();
   const tSwap = useTranslations('smartSuggest.swap');
-  const tLog = useTranslations('quickLog');
   return (
     <Card className="overflow-hidden flex flex-col h-full">
       <div className="bg-secondary p-4 border-b">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <Sparkles className="h-5 w-5 text-primary flex-shrink-0" />
-            <h3 className="font-serif text-lg truncate">
-              {outfit.reasoning || (badgeLabel ?? t('yourOutfit'))}
-            </h3>
-          </div>
-          {badgeLabel && (
-            <Badge variant="secondary" className="text-xs px-2 py-0.5 flex-shrink-0">
-              {badgeLabel}
-            </Badge>
+        <div className="flex items-baseline justify-between gap-3">
+          <h3 className="min-w-0 break-words font-serif text-lg leading-snug">
+            {outfit.reasoning || (badgeLabel ?? t('yourOutfit'))}
+          </h3>
+          {/* The switcher above already names the look in the single view. */}
+          {showActions && outfit.reasoning && badgeLabel && (
+            <span className="flex-shrink-0 text-xs text-muted-foreground">{badgeLabel}</span>
           )}
         </div>
         {outfit.highlights && outfit.highlights.length > 0 && (
-          <ul className="mt-2.5 space-y-1">
+          <ul className="mt-2 space-y-1">
             {outfit.highlights.map((highlight, index) => (
-              <li key={index} className="flex items-start gap-2 text-xs sm:text-sm text-muted-foreground">
+              <li key={index} className="flex items-start gap-2 text-sm text-muted-foreground">
                 <span className="text-primary mt-0.5">•</span>
                 <span>{highlight}</span>
               </li>
@@ -328,7 +356,7 @@ function OutfitCard({
       </div>
 
       <CardContent className="p-4 flex-1 flex flex-col justify-between space-y-4">
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {outfit.items.map((item) => {
             const isBase = baseItemIds.has(item.id);
             return (
@@ -336,13 +364,13 @@ function OutfitCard({
                 key={item.id}
                 href={`/dashboard/wardrobe?item=${item.id}`}
                 className={cn(
-                  'group relative rounded-xl border overflow-hidden bg-muted/30 hover:shadow-md transition-all',
+                  'relative rounded-xl border overflow-hidden bg-muted/30 hover:shadow-md transition-shadow',
                   isBase && 'border-primary/60 ring-2 ring-primary/20'
                 )}
               >
                 <div className="aspect-square relative">
                   {isBase && (
-                    <Badge className="absolute top-2 left-2 z-10 bg-primary/95 text-primary-foreground text-[10px] px-2 py-0.5 shadow-sm">
+                    <Badge className="absolute top-2 left-2 z-10 bg-primary text-primary-foreground text-xs font-medium px-2 py-0.5">
                       {t('baseItem.basePiece')}
                     </Badge>
                   )}
@@ -354,12 +382,14 @@ function OutfitCard({
                         e.stopPropagation();
                         onSwapItem(item);
                       }}
-                      className="absolute top-1.5 right-1.5 z-10 flex items-center gap-1 rounded-full bg-background/90 border px-2 py-0.5 text-[10px] font-medium shadow-sm opacity-90 hover:opacity-100 hover:border-primary/60"
+                      className="group absolute top-0 right-0 z-10 flex min-h-11 min-w-11 items-start justify-end p-1.5"
                       aria-label={tSwap('title', { item: item.name || typeLabel(item.type) })}
                       data-testid="swap-item"
                     >
-                      <RefreshCw className="h-3 w-3" />
-                      {tSwap('button')}
+                      <span className="flex h-7 items-center gap-1 rounded-full border bg-background px-2.5 text-xs font-medium transition-colors group-hover:border-primary/60">
+                        <RefreshCw className="h-3 w-3" />
+                        {tSwap('button')}
+                      </span>
                     </button>
                   )}
                   {item.thumbnail_url ? (
@@ -367,7 +397,7 @@ function OutfitCard({
                       src={item.thumbnail_url}
                       alt={item.name || typeLabel(item.type)}
                       fill
-                      className="object-cover group-hover:scale-105 transition-transform"
+                      className="object-cover"
                       sizes="(max-width: 640px) 50vw, 33vw"
                     />
                   ) : (
@@ -377,13 +407,11 @@ function OutfitCard({
                   )}
                 </div>
                 <div className="p-2">
-                  <p className="text-xs sm:text-sm font-medium truncate">
+                  <p className="text-sm font-medium line-clamp-2">
                     {item.name || typeLabel(item.type)}
                   </p>
                   {item.layer_type && (
-                    <Badge variant="secondary" className="text-[10px] capitalize mt-0.5">
-                      {item.layer_type}
-                    </Badge>
+                    <p className="mt-0.5 text-xs capitalize text-muted-foreground">{item.layer_type}</p>
                   )}
                 </div>
               </Link>
@@ -392,36 +420,20 @@ function OutfitCard({
         </div>
 
         {outfit.style_notes && (
-          <div className="p-2.5 bg-muted/60 rounded-lg border text-xs text-muted-foreground">
-            <span className="font-semibold text-foreground">{t('tip')}</span> {outfit.style_notes}
+          <div className="p-3 bg-muted/60 rounded-lg text-sm text-muted-foreground">
+            <span className="font-medium text-foreground">{t('tip')}</span> {outfit.style_notes}
           </div>
         )}
 
         {showActions && (
-          <div className="pt-2 flex gap-2 justify-end border-t mt-auto">
-            {onReject && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={onReject}
-                className="h-8 px-2.5 text-muted-foreground hover:text-destructive"
-                aria-label={t('dismissOutfit')}
-              >
-                <ThumbsDown className="h-4 w-4" />
-              </Button>
-            )}
-            {onWearToday && (
-              <Button size="sm" variant="outline" onClick={onWearToday} className="gap-1.5 text-xs h-8">
-                <CalendarCheck className="h-3.5 w-3.5" />
-                {tLog('wearToday')}
-              </Button>
-            )}
-            {onAccept && (
-              <Button size="sm" onClick={onAccept} className="gap-1.5 text-xs h-8">
-                <ThumbsUp className="h-3.5 w-3.5" />
-                {t('options.chooseThis')}
-              </Button>
-            )}
+          <div className="mt-auto border-t pt-4">
+            <OutfitActions
+              t={t}
+              acceptLabel={t('options.chooseThis')}
+              onAccept={onAccept}
+              onReject={onReject}
+              onWearToday={onWearToday}
+            />
           </div>
         )}
       </CardContent>
@@ -466,7 +478,6 @@ function OutfitResultsView({
   const conditionLabel = useWeatherConditionLabel();
   const occasionLabel = useOccasionLabel();
   const currentOutfit = outfits[activeOptionIndex] || outfits[0];
-  const tLog = useTranslations('quickLog');
 
   return (
     <div className="space-y-6">
@@ -477,68 +488,64 @@ function OutfitResultsView({
             {occasionLabel(occasion)}
           </Badge>
           {currentOutfit?.scheduled_for && (
-            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-              <CalendarDays className="h-3 w-3" />
+            <span className="text-sm text-muted-foreground">
               {formatShortDate(currentOutfit.scheduled_for, locale)}
             </span>
           )}
         </div>
-        <Button variant="ghost" size="sm" onClick={onNewRequest}>
+        <Button variant="ghost" className="h-11 px-3" onClick={onNewRequest}>
           {t('startOver')}
         </Button>
       </div>
 
       {/* Weather info */}
       {currentOutfit?.weather && (
-        <div className="flex items-center gap-4 text-sm text-muted-foreground p-3 rounded-lg bg-muted/50">
-          <div className="flex items-center gap-1.5">
-            <Thermometer className="h-4 w-4" />
-            <span>{formatTemp(currentOutfit.weather.temperature, temperatureUnit)}</span>
-            <span className="text-xs opacity-70">{t('weather.feelsLikeInline', { temp: displayValue(currentOutfit.weather.feels_like, temperatureUnit) })}</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Droplets className="h-4 w-4" />
-            <span>{t('weather.rainChance', { chance: currentOutfit.weather.precipitation_chance })}</span>
-          </div>
-          <Badge variant="outline">
-            {conditionLabel(currentOutfit.weather.condition)}
-          </Badge>
-        </div>
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          <span className="whitespace-nowrap">
+            {formatTemp(currentOutfit.weather.temperature, temperatureUnit)}{' '}
+            {t('weather.feelsLikeInline', { temp: displayValue(currentOutfit.weather.feels_like, temperatureUnit) })}
+          </span>
+          <span className="whitespace-nowrap">
+            {t('weather.rainChance', { chance: currentOutfit.weather.precipitation_chance })}
+          </span>
+          <span className="whitespace-nowrap">{conditionLabel(currentOutfit.weather.condition)}</span>
+        </p>
       )}
 
       {/* Options Switcher Bar (when multiple outfits exist) */}
       {outfits.length > 1 && (
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-1.5 bg-muted/60 rounded-xl border">
-          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5">
-            {outfits.map((opt, idx) => (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => onSelectOption(idx)}
-                className={cn(
-                  'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 flex-shrink-0',
-                  !isCompareAll && activeOptionIndex === idx
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-background/50'
-                )}
-              >
-                <Sparkles className={cn("h-3.5 w-3.5", !isCompareAll && activeOptionIndex === idx ? "text-primary" : "opacity-40")} />
-                <span>{t('options.optionNumber', { number: idx + 1 })}</span>
-              </button>
-            ))}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div className="flex gap-1 rounded-xl bg-muted p-1">
+            {outfits.map((opt, idx) => {
+              const isActive = !isCompareAll && activeOptionIndex === idx;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => onSelectOption(idx)}
+                  className={cn(
+                    'min-h-11 flex-1 whitespace-nowrap rounded-lg px-4 text-sm font-medium transition-colors',
+                    isActive
+                      ? 'bg-background text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {t('options.optionNumber', { number: idx + 1 })}
+                </button>
+              );
+            })}
           </div>
 
-          <div className="flex items-center gap-1 pt-1.5 sm:pt-0 border-t sm:border-t-0 justify-end">
-            <Button
-              variant={isCompareAll ? 'default' : 'ghost'}
-              size="sm"
-              className="h-7 text-xs gap-1.5"
-              onClick={onToggleCompareAll}
-            >
-              <Layers className="h-3.5 w-3.5" />
-              <span>{isCompareAll ? t('options.singleView') : t('options.allOptions')}</span>
-            </Button>
-          </div>
+          <Button
+            variant="ghost"
+            className="h-11 gap-2 self-end text-muted-foreground sm:self-auto"
+            aria-pressed={isCompareAll}
+            onClick={onToggleCompareAll}
+          >
+            <Layers className="h-4 w-4" />
+            {isCompareAll ? t('options.singleView') : t('options.allOptions')}
+          </Button>
         </div>
       )}
 
@@ -585,21 +592,22 @@ function OutfitResultsView({
           />
 
           {/* Action buttons */}
-          <div className="flex flex-wrap gap-3 justify-center">
-            <Button variant="outline" size="lg" onClick={onTryAnother} className="gap-2">
+          <div className="space-y-2">
+            <OutfitActions
+              t={t}
+              acceptLabel={t('loveIt')}
+              onAccept={() => onAccept(currentOutfit)}
+              onReject={() => onReject(currentOutfit)}
+              onWearToday={() => onWearToday(currentOutfit)}
+            />
+            <Button
+              variant="ghost"
+              size="lg"
+              onClick={onTryAnother}
+              className="w-full gap-2 text-muted-foreground"
+            >
               <RefreshCw className="h-4 w-4" />
               {outfits.length > 1 ? t('options.generateNew') : t('tryAnother')}
-            </Button>
-            <Button size="lg" onClick={() => onAccept(currentOutfit)} className="gap-2">
-              <ThumbsUp className="h-4 w-4" />
-              {t('loveIt')}
-            </Button>
-            <Button variant="outline" size="lg" onClick={() => onWearToday(currentOutfit)} className="gap-2">
-              <CalendarCheck className="h-4 w-4" />
-              {tLog('wearToday')}
-            </Button>
-            <Button variant="ghost" size="lg" onClick={() => onReject(currentOutfit)} className="px-3" aria-label={t('dismissOutfit')}>
-              <ThumbsDown className="h-4 w-4" />
             </Button>
           </div>
         </div>
@@ -699,6 +707,12 @@ function SuggestContent() {
     }
   };
 
+  // Skipped looks are hidden from the Outfit list and calendar, so those have to be read again.
+  const discardOthers = async (keepId?: string) => {
+    await discardAlternatives(outfits, keepId);
+    invalidateOutfitCaches(queryClient, keepId);
+  };
+
   const handleAccept = async (targetOutfit?: Outfit) => {
     const outfitToAccept = targetOutfit || outfits[activeOptionIndex];
     if (!outfitToAccept) return;
@@ -710,7 +724,7 @@ function SuggestContent() {
       // Every look was already persisted, so the ones left over are marked skipped rather
       // than rejected: rejecting would auto-exclude their items from today's suggestions,
       // and those items mostly overlap with the outfit just accepted.
-      await discardAlternatives(outfits, outfitToAccept.id);
+      await discardOthers(outfitToAccept.id);
       setOutfits([]);
       setSelectedOccasion(null);
     } catch (err) {
@@ -723,11 +737,10 @@ function SuggestContent() {
     applySessionToken(session);
     try {
       await wearSuggestionToday(outfit.id);
-      await discardAlternatives(outfits, outfit.id);
+      await discardOthers(outfit.id);
       setOutfits([]);
       setSelectedOccasion(null);
       toast.success(tLog('wornLogged'));
-      queryClient.invalidateQueries({ queryKey: queryKeys.outfits.all });
       invalidateEveryItemWearCache(queryClient);
     } catch (err) {
       console.error('Wear today error:', err);
@@ -736,7 +749,7 @@ function SuggestContent() {
   };
 
   const handleTryAnother = async () => {
-    await discardAlternatives(outfits);
+    await discardOthers();
     setOutfits([]);
     handleGenerate();
   };
@@ -764,7 +777,7 @@ function SuggestContent() {
   };
 
   const handleNewRequest = async () => {
-    await discardAlternatives(outfits);
+    await discardOthers();
     setOutfits([]);
     setActiveOptionIndex(0);
     setIsCompareAll(false);
@@ -775,17 +788,11 @@ function SuggestContent() {
   return (
     <div
       className={cn(
-        "mx-auto space-y-6 transition-all duration-300",
+        "mx-auto space-y-6",
         isCompareAll && outfits.length > 0 ? "max-w-5xl" : "max-w-2xl"
       )}
     >
-      {/* Page header with greeting */}
-      <div className="text-center space-y-1">
-        <h1 className="font-serif text-3xl tracking-tight">{t(getGreetingKey())}</h1>
-        <p className="text-muted-foreground">
-          {t('subtitle')}
-        </p>
-      </div>
+      <h1 className="font-serif text-3xl tracking-tight">{t('title')}</h1>
 
       {error && (
         <Alert variant="destructive">
@@ -845,10 +852,7 @@ function SuggestContent() {
                       {t('generating')}
                     </>
                   ) : (
-                    <>
-                      <Sparkles className="h-5 w-5" />
-                      {t('getSuggestion')}
-                    </>
+                    t('getSuggestion')
                   )}
                 </Button>
               </div>
@@ -895,10 +899,7 @@ export default function SuggestPage() {
     <Suspense
       fallback={
         <div className="max-w-2xl mx-auto space-y-6">
-          <div className="space-y-2 text-center">
-            <Skeleton className="h-8 w-48 mx-auto" />
-            <Skeleton className="h-4 w-64 mx-auto" />
-          </div>
+          <Skeleton className="h-9 w-56" />
           <Card>
             <CardContent className="p-6 space-y-4">
               <Skeleton className="h-24 w-full rounded-lg" />

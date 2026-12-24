@@ -2,7 +2,7 @@
 // accept + feedback(worn) for a suggestion, and the Studio's mark_worn for anything else.
 import { api } from '@/lib/api';
 import { ITEM_ROLE } from '@/lib/generated/garment-vocabulary';
-import type { Item, Outfit } from '@/lib/types';
+import { OUTFIT_STATUSES, type Item, type Outfit, type OutfitStatus } from '@/lib/types';
 
 export type Slot = 'tops' | 'bottoms' | 'outerwear' | 'shoes' | 'accessories';
 
@@ -51,6 +51,16 @@ export function wornOn(outfit: Outfit): string | null {
   return outfit.feedback?.worn_at ?? null;
 }
 
+/**
+ * Every status but skipped, for the lists that look for worn outfits: a few mornings of swiping
+ * leave more skipped looks behind than one page holds, and would push the worn ones out of it.
+ * The endpoint takes a comma-separated list where the filter type names a single status.
+ */
+export const NOT_SKIPPED = OUTFIT_STATUSES.filter((s) => s !== 'skipped').join(',') as OutfitStatus;
+
+/** How far back the home looks for worn outfits; the swipe screen shares its cached list. */
+export const WORN_WINDOW_DAYS = 14;
+
 const itemKey = (outfit: Outfit) =>
   outfit.items
     .map((i) => i.id)
@@ -98,6 +108,11 @@ export async function wearSuggestionToday(outfitId: string): Promise<void> {
     worn: true,
     actually_worn: true,
   });
+}
+
+/** Takes back a wear logged today; the outfit ends up skipped. Safe to repeat. */
+export async function undoWearToday(outfitId: string): Promise<void> {
+  await api.delete(`/outfits/${outfitId}/wear`);
 }
 
 /** Items picked by hand, or a past look worn again, logged as worn today. */

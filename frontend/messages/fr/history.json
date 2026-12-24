@@ -16,13 +16,13 @@
     "woreInstead": "Porté à la place :"
   },
   "empty": {
-    "description": "Votre historique de recommandations de tenues apparaîtra ici une fois que vous commencerez à recevoir des suggestions.",
-    "getFirstSuggestion": "Obtenir votre première suggestion",
-    "title": "Aucun historique de recommandations"
+    "filtered": "Aucune tenue de ce mois ne correspond aux filtres.",
+    "month": "Aucune tenue ce mois-ci.",
+    "suggest": "Proposer une tenue"
   },
   "filters": {
     "allOccasions": "Toutes les occasions",
-    "allStatus": "Tous les statuts"
+    "allStatus": "Sauf ignorées"
   },
   "loadError": "Échec du chargement de l'historique. Veuillez réessayer.",
   "noOutfitsForDate": "Aucune tenue pour le {date}",

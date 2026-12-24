@@ -8,7 +8,7 @@ import { RATING_MAX } from '@/lib/generated/scales';
 import { RATING_STARS } from '@/lib/rating';
 import { cn } from '@/lib/utils';
 
-const FILLED = 'fill-yellow-400 text-yellow-400';
+const FILLED = 'fill-brand text-brand';
 
 interface StarRatingInputProps {
   value: number;
@@ -30,7 +30,7 @@ export function StarRatingInput({ value, onChange, starClassName = 'h-6 w-6' }: 
           aria-pressed={star === value}
           onMouseEnter={() => setHovered(star)}
           onClick={() => onChange(star)}
-          className="rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 hover:scale-110 transition-transform"
+          className="rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
         >
           <Star
             aria-hidden="true"

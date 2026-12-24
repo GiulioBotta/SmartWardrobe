@@ -16,13 +16,13 @@
     "woreInstead": "Wore instead:"
   },
   "empty": {
-    "description": "Your outfit recommendation history will appear here once you start receiving suggestions.",
-    "getFirstSuggestion": "Get Your First Suggestion",
-    "title": "No recommendation history"
+    "filtered": "No outfits this month match the filters.",
+    "month": "No outfits this month.",
+    "suggest": "Suggest an outfit"
   },
   "filters": {
     "allOccasions": "All occasions",
-    "allStatus": "All status"
+    "allStatus": "All but skipped"
   },
   "loadError": "Failed to load history. Please try again.",
   "noOutfitsForDate": "No outfits for {date}",

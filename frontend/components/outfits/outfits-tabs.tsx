@@ -33,7 +33,7 @@ export function OutfitsTabs({ looks, history }: { looks: ReactNode; history: Rea
             aria-selected={current === tab}
             onClick={() => select(tab)}
             className={cn(
-              'rounded-full px-4 py-1.5 text-sm transition-colors',
+              'min-h-10 rounded-full px-4 text-sm transition-colors',
               current === tab ? 'bg-background font-semibold text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
             )}
           >

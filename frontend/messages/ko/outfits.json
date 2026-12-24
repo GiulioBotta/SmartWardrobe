@@ -31,7 +31,7 @@
     "removeItem": "{name} 제거"
   },
   "cards": {
-    "ai": "AI",
+    "ai": "추천",
     "external": "외부",
     "lookbookTemplate": "룩북 템플릿",
     "outfitFallback": "{occasion} 코디",
@@ -90,15 +90,15 @@
     }
   },
   "empty": {
-    "ai": "아직 AI 추천이 없어요.",
-    "all": "아직 코디가 없어요. 첫 룩을 만들어 보세요!",
+    "ai": "아직 추천 코디가 없어요.",
+    "all": "아직 코디가 없어요. 첫 룩을 만들어 보세요.",
     "myLooks": "아직 룩북 템플릿이 없어요.",
     "pairings": "아직 페어링이 없어요.",
     "replacements": "아직 대체 코디가 없어요.",
     "worn": "아직 착용한 코디가 없어요."
   },
   "filters": {
-    "ai": "AI",
+    "ai": "추천",
     "all": "전체",
     "lookbook": "룩북",
     "pairings": "페어링",
@@ -165,7 +165,7 @@
   },
   "newOutfit": "새 코디",
   "search": "룩북 검색...",
-  "subtitle": "내 룩, 착용한 코디, AI 추천",
+  "subtitle": "저장한 룩, 착용한 코디, 추천 코디",
   "title": "코디",
   "totalCount": "총 {count}개",
   "viewCalendar": "캘린더",

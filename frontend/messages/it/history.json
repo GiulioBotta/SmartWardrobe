@@ -16,13 +16,13 @@
     "woreInstead": "Indossato invece:"
   },
   "empty": {
-    "description": "La cronologia dei suggerimenti di outfit apparirà qui una volta che inizierai a ricevere suggerimenti.",
-    "getFirstSuggestion": "Ottieni il tuo primo suggerimento",
-    "title": "Nessuna cronologia dei suggerimenti"
+    "filtered": "Nessun outfit di questo mese corrisponde ai filtri.",
+    "month": "Nessun outfit in questo mese.",
+    "suggest": "Proponimi un outfit"
   },
   "filters": {
     "allOccasions": "Tutte le occasioni",
-    "allStatus": "Tutti gli stati"
+    "allStatus": "Tranne i saltati"
   },
   "loadError": "Caricamento cronologia fallito. Riprova.",
   "noOutfitsForDate": "Nessun outfit per {date}",

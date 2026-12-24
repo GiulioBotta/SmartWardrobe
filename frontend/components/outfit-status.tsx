@@ -1,6 +1,6 @@
 'use client';
 
-import { Clock, Eye, SkipForward, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { CalendarX2, Clock, Eye, SkipForward, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import {
   Select,
@@ -15,11 +15,11 @@ import { cn } from '@/lib/utils';
 const STATUS_ICONS: Record<OutfitStatus, { icon: typeof Clock; className: string }> = {
   pending: { icon: Clock, className: 'text-muted-foreground' },
   sent: { icon: Clock, className: 'text-muted-foreground' },
-  viewed: { icon: Eye, className: 'text-blue-500' },
-  accepted: { icon: ThumbsUp, className: 'text-green-500' },
-  rejected: { icon: ThumbsDown, className: 'text-red-500' },
+  viewed: { icon: Eye, className: 'text-muted-foreground' },
+  accepted: { icon: ThumbsUp, className: 'text-foreground' },
+  rejected: { icon: ThumbsDown, className: 'text-foreground' },
   skipped: { icon: SkipForward, className: 'text-muted-foreground' },
-  expired: { icon: Clock, className: 'text-orange-500' },
+  expired: { icon: CalendarX2, className: 'text-muted-foreground' },
 };
 
 const ALL = 'all';
@@ -50,7 +50,7 @@ export function OutfitStatusFilter({
       value={value ?? ALL}
       onValueChange={(next) => onChange(OUTFIT_STATUSES.find((s) => s === next))}
     >
-      <SelectTrigger className="w-[150px]">
+      <SelectTrigger className="h-11 text-left sm:w-[180px]">
         <SelectValue placeholder={t('filters.allStatus')} />
       </SelectTrigger>
       <SelectContent>

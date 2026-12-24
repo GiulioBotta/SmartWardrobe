@@ -9,6 +9,7 @@ import { useSession } from 'next-auth/react';
 import { api } from '@/lib/api';
 import { useSetTokenIfAvailable, applySessionToken } from '@/lib/hooks/use-session-token';
 import type { FamilyRating, Outfit, OutfitStatus } from '@/lib/types';
+import { NOT_SKIPPED } from '@/lib/quick-log';
 import { formatDateKey } from '@/lib/utils';
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from '@/lib/pagination';
 import { queryKeys } from '@/lib/hooks/query-keys';
@@ -75,6 +76,12 @@ export interface FeedbackResponse {
   created_at: string;
 }
 
+// Fork: swiping through suggestions leaves many skipped outfits behind, so the Outfit list, its
+// calendar and the history show them only when that status is asked for. useOutfits is unaffected.
+function shownStatus(filters: OutfitFilters = {}): string {
+  return filters.status ?? NOT_SKIPPED;
+}
+
 function outfitListParams(filters: OutfitFilters, page: number, pageSize: number) {
   const params: Record<string, string> = {
     page: String(page),
@@ -121,7 +128,7 @@ export function useInfiniteOutfits(filters: OutfitFilters = {}, pageSize = DEFAU
     queryKey: queryKeys.outfits.infinite(filters, pageSize),
     queryFn: ({ pageParam }) =>
       api.get<OutfitListResponse>('/outfits', {
-        params: outfitListParams(filters, pageParam, pageSize),
+        params: { ...outfitListParams(filters, pageParam, pageSize), status: shownStatus(filters) },
       }),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => (lastPage.has_more ? lastPage.page + 1 : undefined),
@@ -214,6 +221,14 @@ export interface BulkOutfitOperationParams {
   filters?: OutfitFilters;
 }
 
+// The endpoint names the status `status_filter` and ignores `status` without an error, which would
+// delete outfits the list never showed; the same default as the list keeps the two in step.
+function bulkDeleteBody(params: BulkOutfitOperationParams) {
+  if (!params.select_all) return params;
+  const { status: _status, ...filters } = params.filters ?? {};
+  return { ...params, filters: { ...filters, status_filter: shownStatus(params.filters) } };
+}
+
 export function useBulkDeleteOutfits() {
   const queryClient = useQueryClient();
   const { data: session } = useSession();
@@ -221,7 +236,7 @@ export function useBulkDeleteOutfits() {
   return useMutation({
     mutationFn: async (params: BulkOutfitOperationParams) => {
       applySessionToken(session);
-      return api.post<BulkDeleteOutfitsResponse>('/outfits/bulk/delete', params);
+      return api.post<BulkDeleteOutfitsResponse>('/outfits/bulk/delete', bulkDeleteBody(params));
     },
     onMutate: async (params) => {
       await queryClient.cancelQueries({ queryKey: queryKeys.outfits.all });
@@ -275,9 +290,9 @@ export function useCalendarOutfits(year: number, month: number, filters: OutfitF
     page_size: String(MAX_PAGE_SIZE),
     date_from,
     date_to,
+    status: shownStatus(filters),
   };
 
-  if (filters.status) params.status = filters.status;
   if (filters.occasion) params.occasion = filters.occasion;
 
   return useQuery({

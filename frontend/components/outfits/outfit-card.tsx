@@ -6,9 +6,9 @@ import {
   BookmarkCheck,
   Bot,
   Layers,
+  Lightbulb,
   RefreshCw,
   Shirt,
-  Sparkles,
 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
@@ -39,13 +39,11 @@ export type OutfitCardTranslator = ReturnType<
 function getSourceBadge(outfit: Outfit, t: OutfitCardTranslator): {
   label: string;
   icon: React.ReactNode;
-  className: string;
 } | null {
   if (outfit.replaces_outfit_id) {
     return {
       label: t('replacement'),
       icon: <RefreshCw className="h-3 w-3" />,
-      className: 'bg-orange-100 text-orange-700 border-orange-200',
     };
   }
   if (
@@ -56,34 +54,29 @@ function getSourceBadge(outfit: Outfit, t: OutfitCardTranslator): {
     return {
       label: t('worn'),
       icon: <BookmarkCheck className="h-3 w-3" />,
-      className: 'bg-emerald-100 text-emerald-700 border-emerald-200',
     };
   }
   if (outfit.source === 'manual') {
     return {
       label: t('studio'),
       icon: <Shirt className="h-3 w-3" />,
-      className: 'bg-purple-100 text-purple-700 border-purple-200',
     };
   }
   if (outfit.source === 'pairing') {
     return {
       label: t('pairing'),
       icon: <Layers className="h-3 w-3" />,
-      className: 'bg-amber-100 text-amber-700 border-amber-200',
     };
   }
   if (outfit.source === 'external') {
     return {
       label: t('external'),
       icon: <Bot className="h-3 w-3" />,
-      className: 'bg-teal-100 text-teal-700 border-teal-200',
     };
   }
   return {
     label: t('ai'),
-    icon: <Sparkles className="h-3 w-3" />,
-    className: 'bg-blue-100 text-blue-700 border-blue-200',
+    icon: <Lightbulb className="h-3 w-3" />,
   };
 }
 
@@ -118,7 +111,7 @@ export function OutfitCard({ outfit, onClick, selectMode, selected, onSelect }: 
   const content = (
     <Card
       className={cn(
-        'overflow-hidden transition-all hover:shadow-md',
+        'overflow-hidden transition-shadow hover:shadow-md',
         handleCardClick && 'cursor-pointer',
         selectMode && selected && 'ring-2 ring-primary shadow-md'
       )}
@@ -134,7 +127,7 @@ export function OutfitCard({ outfit, onClick, selectMode, selected, onSelect }: 
               <Checkbox
                 checked={!!selected}
                 onCheckedChange={(checked) => onSelect?.(outfit.id, checked === true)}
-                className="bg-background/80 backdrop-blur-sm"
+                className="bg-background"
               />
             </div>
           )}
@@ -155,7 +148,7 @@ export function OutfitCard({ outfit, onClick, selectMode, selected, onSelect }: 
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center">
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {typeLabel(item.type)}
                     </span>
                   </div>
@@ -171,12 +164,7 @@ export function OutfitCard({ outfit, onClick, selectMode, selected, onSelect }: 
             )}
           </div>
           {badge && (
-            <div
-              className={cn(
-                'absolute top-2 right-2 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium',
-                badge.className
-              )}
-            >
+            <div className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full border bg-background px-2 py-0.5 text-xs font-medium text-foreground">
               {badge.icon}
               <span>{badge.label}</span>
             </div>

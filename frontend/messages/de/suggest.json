@@ -42,11 +42,6 @@
   },
   "generating": "Dein Look wird erstellt...",
   "getSuggestion": "Vorschlag erhalten",
-  "greeting": {
-    "afternoon": "Guten Nachmittag",
-    "evening": "Guten Abend",
-    "morning": "Guten Morgen"
-  },
   "location": {
     "notSet": "Standort nicht festgelegt",
     "setDescription": "Lege deinen Standort in den Einstellungen fest, um wetterbasierte Vorschläge zu erhalten"
@@ -65,7 +60,7 @@
     "familyRatings": {
       "average": "({rating} <star></star> Ø)",
       "noRatings": "Noch keine Familienbewertungen.",
-      "noRatingsPrompt": "Noch keine Familienbewertungen. Sei der Erste!",
+      "noRatingsPrompt": "Noch keine Familienbewertungen. Sei der Erste.",
       "rate": "Bewerten",
       "title": "Familienbewertungen"
     },
@@ -78,8 +73,8 @@
     "viewItemDetails": "Stückdetails ansehen"
   },
   "startOver": "Neu beginnen",
-  "subtitle": "Finden wir das perfekte Outfit für deinen Tag",
   "tip": "Tipp:",
+  "title": "Outfit vorschlagen",
   "tryAnother": "Anderes versuchen",
   "weather": {
     "feelsLike": "Gefühlt {temp}°",

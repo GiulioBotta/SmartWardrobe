@@ -46,6 +46,7 @@ export const NAMESPACES = [
   'quickLog',
   'wearly',
   'wardrobeSections',
+  'swipe',
 ] as const;
 
 export type Namespace = (typeof NAMESPACES)[number];

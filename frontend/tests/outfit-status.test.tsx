@@ -49,7 +49,7 @@ describe('OutfitStatusFilter', () => {
     fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' })
     const options = screen.getAllByRole('option').map((o) => o.textContent)
     expect(options).toEqual([
-      'All status',
+      'All but skipped',
       'Pending',
       'Sent',
       'Viewed',
@@ -71,7 +71,7 @@ describe('OutfitStatusFilter', () => {
 
     rerender(<OutfitStatusFilter value="skipped" onChange={onChange} />)
     fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' })
-    fireEvent.click(screen.getByRole('option', { name: 'All status' }))
+    fireEvent.click(screen.getByRole('option', { name: 'All but skipped' }))
     expect(onChange).toHaveBeenLastCalledWith(undefined)
   })
 })

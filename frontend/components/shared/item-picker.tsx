@@ -124,7 +124,7 @@ export function ItemPicker({
                 type="button"
                 onClick={() => onToggle(item)}
                 className={cn(
-                  'relative aspect-square rounded-lg overflow-hidden border-2 transition-all',
+                  'relative aspect-square rounded-lg overflow-hidden border-2 transition-colors',
                   isSelected
                     ? 'border-primary ring-2 ring-primary/20'
                     : 'border-border hover:border-muted-foreground/50'
@@ -154,7 +154,7 @@ export function ItemPicker({
                   </div>
                 )}
                 <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-1.5">
-                  <span className="text-[10px] sm:text-xs text-white font-medium truncate block">
+                  <span className="text-xs text-white font-medium truncate block">
                     {item.name ?? item.type}
                   </span>
                 </div>

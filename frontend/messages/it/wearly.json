@@ -9,21 +9,16 @@
     "settings": "Impostazioni"
   },
   "today": {
-    "greeting": {
-      "morning": "Buongiorno, {name}",
-      "afternoon": "Buon pomeriggio, {name}",
-      "evening": "Buonasera, {name}",
-      "morningNoName": "Buongiorno",
-      "afternoonNoName": "Buon pomeriggio",
-      "eveningNoName": "Buonasera"
-    },
     "question": "Cosa indossi oggi?",
-    "nothingYet": "Non hai ancora registrato niente.",
+    "nothingYet": "Non hai ancora registrato niente",
     "suggest": "Proponimi un outfit",
     "pick": "Scelgo io",
     "repeat": "Rimetti un look",
     "loggedTitle": "Oggi indossi",
     "addAnother": "Aggiungi un altro outfit",
+    "changedMind": "Ho cambiato idea",
+    "wearUndone": "Tolto da oggi",
+    "undoFailed": "Non sono riuscito ad annullare",
     "proposedTitle": "Ecco la proposta di oggi",
     "wearIt": "Lo metto oggi",
     "skip": "Scarta",

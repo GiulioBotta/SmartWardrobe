@@ -42,11 +42,6 @@
   },
   "generating": "Creazione del tuo look...",
   "getSuggestion": "Ottieni suggerimento",
-  "greeting": {
-    "afternoon": "Buon pomeriggio",
-    "evening": "Buonasera",
-    "morning": "Buongiorno"
-  },
   "location": {
     "notSet": "Posizione non impostata",
     "setDescription": "Imposta la tua posizione nelle impostazioni per suggerimenti adatti al meteo"
@@ -65,7 +60,7 @@
     "familyRatings": {
       "average": "({rating} <star></star> media)",
       "noRatings": "Nessuna valutazione familiare ancora.",
-      "noRatingsPrompt": "Nessuna valutazione familiare ancora. Sii il primo a valutare!",
+      "noRatingsPrompt": "Nessuna valutazione familiare ancora. Sii il primo a valutare.",
       "rate": "Valuta",
       "title": "Valutazioni famiglia"
     },
@@ -78,8 +73,8 @@
     "viewItemDetails": "Vedi dettagli capo"
   },
   "startOver": "Ricomincia",
-  "subtitle": "Troviamo l'outfit perfetto per la tua giornata",
   "tip": "Suggerimento:",
+  "title": "Proponimi un outfit",
   "tryAnother": "Prova un altro",
   "weather": {
     "feelsLike": "Percepita {temp}°",

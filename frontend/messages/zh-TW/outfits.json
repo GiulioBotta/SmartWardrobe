@@ -31,7 +31,7 @@
     "removeItem": "移除 {name}"
   },
   "cards": {
-    "ai": "AI",
+    "ai": "推薦",
     "external": "外部",
     "lookbookTemplate": "造型冊範本",
     "outfitFallback": "{occasion} 穿搭",
@@ -90,15 +90,15 @@
     }
   },
   "empty": {
-    "ai": "還沒有 AI 建議。",
-    "all": "還沒有穿搭。快來建立你的第一套造型！",
+    "ai": "還沒有推薦的穿搭。",
+    "all": "還沒有穿搭。快來建立你的第一套造型。",
     "myLooks": "還沒有造型冊範本。",
     "pairings": "還沒有搭配。",
     "replacements": "還沒有替換穿搭。",
     "worn": "還沒有穿著記錄。"
   },
   "filters": {
-    "ai": "AI",
+    "ai": "推薦",
     "all": "全部",
     "lookbook": "造型冊",
     "pairings": "搭配",
@@ -165,7 +165,7 @@
   },
   "newOutfit": "新增穿搭",
   "search": "搜尋造型冊...",
-  "subtitle": "你的造型、穿著紀錄與 AI 建議",
+  "subtitle": "儲存、穿過和推薦的造型",
   "title": "穿搭",
   "totalCount": "共 {count} 個",
   "viewCalendar": "日曆",

@@ -42,11 +42,6 @@
   },
   "generating": "Creating your look...",
   "getSuggestion": "Get Suggestion",
-  "greeting": {
-    "afternoon": "Good afternoon",
-    "evening": "Good evening",
-    "morning": "Good morning"
-  },
   "location": {
     "notSet": "Location not set",
     "setDescription": "Set your location in settings for weather-aware suggestions"
@@ -65,7 +60,7 @@
     "familyRatings": {
       "average": "({rating} <star></star> avg)",
       "noRatings": "No family ratings yet.",
-      "noRatingsPrompt": "No family ratings yet. Be the first to rate!",
+      "noRatingsPrompt": "No family ratings yet. Be the first to rate.",
       "rate": "Rate",
       "title": "Family Ratings"
     },
@@ -78,8 +73,8 @@
     "viewItemDetails": "View item details"
   },
   "startOver": "Start over",
-  "subtitle": "Let's find the perfect outfit for your day",
   "tip": "Tip:",
+  "title": "Suggest an outfit",
   "tryAnother": "Try Another",
   "weather": {
     "feelsLike": "Feels {temp}°",

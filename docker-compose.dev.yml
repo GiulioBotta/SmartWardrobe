@@ -53,6 +53,9 @@ services:
       NODE_ENV: development
       # For local dev, use http://localhost:3000 (simpler, no cert issues)
       NEXTAUTH_URL: http://localhost:3000
+      # Fork: stay on the address the browser used, so that signing in also works from a phone at
+      # http://<this Mac's IP>:3000. Dev only: it trusts the Host header.
+      AUTH_TRUST_HOST: "true"
       BACKEND_URL: http://backend:8000
       WATCHPACK_POLLING: "true"
 

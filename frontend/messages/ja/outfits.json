@@ -31,7 +31,7 @@
     "removeItem": "{name}を外す"
   },
   "cards": {
-    "ai": "AI",
+    "ai": "提案",
     "external": "外部",
     "lookbookTemplate": "ルックブック",
     "outfitFallback": "{occasion}コーデ",
@@ -90,15 +90,15 @@
     }
   },
   "empty": {
-    "ai": "AIの提案はまだありません。",
-    "all": "コーデはまだありません。最初の一着を作りましょう！",
+    "ai": "提案されたコーデはまだありません。",
+    "all": "コーデはまだありません。最初の一着を作りましょう。",
     "myLooks": "ルックブックのテンプレートはまだありません。",
     "pairings": "ペアリングはまだありません。",
     "replacements": "差し替えコーデはまだありません。",
     "worn": "着用したコーデはまだありません。"
   },
   "filters": {
-    "ai": "AI",
+    "ai": "提案",
     "all": "すべて",
     "lookbook": "ルックブック",
     "pairings": "ペアリング",
@@ -165,7 +165,7 @@
   },
   "newOutfit": "新しいコーデ",
   "search": "ルックブックを検索...",
-  "subtitle": "あなたのコーデ、着用履歴、AIの提案",
+  "subtitle": "保存、着用、提案されたコーデ",
   "title": "コーデ",
   "totalCount": "合計 {count}",
   "viewCalendar": "カレンダー",

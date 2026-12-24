@@ -16,13 +16,13 @@
     "woreInstead": "實際穿了："
   },
   "empty": {
-    "description": "開始接收建議後，你的穿搭推薦紀錄將顯示在這裡。",
-    "getFirstSuggestion": "取得你的第一個建議",
-    "title": "沒有推薦紀錄"
+    "filtered": "這個月沒有符合篩選條件的穿搭。",
+    "month": "這個月沒有穿搭。",
+    "suggest": "推薦穿搭"
   },
   "filters": {
     "allOccasions": "所有場合",
-    "allStatus": "所有狀態"
+    "allStatus": "除已略過外"
   },
   "loadError": "載入歷史紀錄失敗，請重試。",
   "noOutfitsForDate": "{date} 沒有穿搭",

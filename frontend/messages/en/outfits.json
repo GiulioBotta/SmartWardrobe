@@ -31,7 +31,7 @@
     "removeItem": "Remove {name}"
   },
   "cards": {
-    "ai": "AI",
+    "ai": "Suggested",
     "external": "External",
     "lookbookTemplate": "Lookbook template",
     "outfitFallback": "{occasion} outfit",
@@ -90,15 +90,15 @@
     }
   },
   "empty": {
-    "ai": "No AI suggestions yet.",
-    "all": "No outfits yet. Create your first look!",
+    "ai": "No suggested outfits yet.",
+    "all": "No outfits yet. Create your first look.",
     "myLooks": "No lookbook templates yet.",
     "pairings": "No pairings yet.",
     "replacements": "No replacement outfits yet.",
     "worn": "No worn outfits yet."
   },
   "filters": {
-    "ai": "AI",
+    "ai": "Suggested",
     "all": "All",
     "lookbook": "Lookbook",
     "pairings": "Pairings",
@@ -165,7 +165,7 @@
   },
   "newOutfit": "New Outfit",
   "search": "Search lookbook...",
-  "subtitle": "Your looks, worn outfits, and AI suggestions",
+  "subtitle": "Saved, worn and suggested looks",
   "title": "Outfits",
   "totalCount": "{count} total",
   "viewCalendar": "Calendar",

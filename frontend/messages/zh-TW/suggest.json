@@ -42,11 +42,6 @@
   },
   "generating": "正在為你打造穿搭...",
   "getSuggestion": "取得建議",
-  "greeting": {
-    "afternoon": "午安",
-    "evening": "晚安",
-    "morning": "早安"
-  },
   "location": {
     "notSet": "尚未設定位置",
     "setDescription": "在設定中設定位置以獲得天氣相關建議"
@@ -65,7 +60,7 @@
     "familyRatings": {
       "average": "（平均 {rating} <star></star>）",
       "noRatings": "尚無家庭評分。",
-      "noRatingsPrompt": "尚無家庭評分。搶先評分！",
+      "noRatingsPrompt": "尚無家庭評分。搶先評分。",
       "rate": "評分",
       "title": "家庭評分"
     },
@@ -78,8 +73,8 @@
     "viewItemDetails": "查看單品詳情"
   },
   "startOver": "重新開始",
-  "subtitle": "為你的一天找到完美穿搭",
   "tip": "提示：",
+  "title": "推薦穿搭",
   "tryAnother": "試試其他",
   "weather": {
     "feelsLike": "體感 {temp}°",

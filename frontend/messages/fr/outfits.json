@@ -31,7 +31,7 @@
     "removeItem": "Supprimer {name}"
   },
   "cards": {
-    "ai": "IA",
+    "ai": "Proposée",
     "external": "Externe",
     "lookbookTemplate": "Modèle de lookbook",
     "outfitFallback": "Tenue {occasion}",
@@ -90,15 +90,15 @@
     }
   },
   "empty": {
-    "ai": "Pas encore de suggestions IA.",
-    "all": "Pas encore de tenues. Créez votre premier look !",
+    "ai": "Pas encore de tenues proposées.",
+    "all": "Pas encore de tenues. Créez votre premier look.",
     "myLooks": "Pas encore de modèles dans le lookbook.",
     "pairings": "Pas encore d'associations.",
     "replacements": "Pas encore de tenues de remplacement.",
     "worn": "Pas encore de tenues portées."
   },
   "filters": {
-    "ai": "IA",
+    "ai": "Proposées",
     "all": "Toutes",
     "lookbook": "Lookbook",
     "pairings": "Associations",
@@ -165,7 +165,7 @@
   },
   "newOutfit": "Nouvelle tenue",
   "search": "Rechercher dans le lookbook...",
-  "subtitle": "Vos looks, tenues portées et suggestions IA",
+  "subtitle": "Looks enregistrés, portés et proposés",
   "title": "Tenues",
   "totalCount": "{count} au total",
   "viewCalendar": "Calendrier",

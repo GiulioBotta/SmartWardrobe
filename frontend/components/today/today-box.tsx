@@ -2,7 +2,7 @@
 
 // Fork: the "Cosa indossi oggi?" box at the top of Wearly's home.
 import Link from 'next/link';
-import { CalendarCheck, Plus, Repeat, Shirt, Sparkles } from 'lucide-react';
+import { CalendarCheck, Plus, Repeat, Shirt } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { OutfitStrip } from '@/components/today/outfit-strip';
 import { Button } from '@/components/ui/button';
@@ -18,9 +18,11 @@ interface TodayBoxProps {
   onRepeat: () => void;
   onWear: (outfit: Outfit) => void;
   onSkip: (outfit: Outfit) => void;
+  /** Takes back a wear logged today. */
+  onUndoWear: (outfit: Outfit) => void;
 }
 
-export function TodayBox({ loggedToday, pending, busy, onPick, onRepeat, onWear, onSkip }: TodayBoxProps) {
+export function TodayBox({ loggedToday, pending, busy, onPick, onRepeat, onWear, onSkip, onUndoWear }: TodayBoxProps) {
   const t = useTranslations('wearly');
   const occasionLabel = useOccasionLabel();
 
@@ -36,9 +38,12 @@ export function TodayBox({ loggedToday, pending, busy, onPick, onRepeat, onWear,
             <div key={outfit.id} className="space-y-1">
               <p className="label-caps">{outfit.name || occasionLabel(outfit.occasion)}</p>
               <OutfitStrip items={outfit.items} />
+              <Button variant="link" className="h-11 px-0 underline" disabled={busy} onClick={() => onUndoWear(outfit)}>
+                {t('today.changedMind')}
+              </Button>
             </div>
           ))}
-          <Button variant="outline" size="sm" onClick={onPick}>
+          <Button variant="outline" className="h-11" onClick={onPick}>
             <Plus className="mr-1 h-4 w-4" />
             {t('today.addAnother')}
           </Button>
@@ -52,11 +57,11 @@ export function TodayBox({ loggedToday, pending, busy, onPick, onRepeat, onWear,
           </div>
           <OutfitStrip items={pending.items} />
           <div className="flex flex-wrap gap-2">
-            <Button disabled={busy} onClick={() => onWear(pending)}>
+            <Button className="h-11" disabled={busy} onClick={() => onWear(pending)}>
               <CalendarCheck className="mr-1 h-4 w-4" />
               {t('today.wearIt')}
             </Button>
-            <Button variant="ghost" disabled={busy} onClick={() => onSkip(pending)}>
+            <Button variant="ghost" className="h-11" disabled={busy} onClick={() => onSkip(pending)}>
               {t('today.skip')}
             </Button>
           </div>
@@ -68,18 +73,15 @@ export function TodayBox({ loggedToday, pending, busy, onPick, onRepeat, onWear,
             <p className="text-sm text-muted-foreground">{t('today.nothingYet')}</p>
           </div>
           <Button asChild size="lg" className="w-full">
-            <Link href="/dashboard/suggest">
-              <Sparkles className="mr-2 h-4 w-4" />
-              {t('today.suggest')}
-            </Link>
+            <Link href="/dashboard/swipe">{t('today.suggest')}</Link>
           </Button>
           <div className="grid grid-cols-2 gap-2">
-            <Button variant="outline" onClick={onPick}>
-              <Shirt className="mr-1 h-4 w-4" />
+            <Button variant="outline" className="h-11 px-2" onClick={onPick}>
+              <Shirt className="mr-1 h-4 w-4 shrink-0" />
               {t('today.pick')}
             </Button>
-            <Button variant="outline" onClick={onRepeat}>
-              <Repeat className="mr-1 h-4 w-4" />
+            <Button variant="outline" className="h-11 px-2" onClick={onRepeat}>
+              <Repeat className="mr-1 h-4 w-4 shrink-0" />
               {t('today.repeat')}
             </Button>
           </div>

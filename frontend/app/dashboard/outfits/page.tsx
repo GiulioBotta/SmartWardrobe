@@ -7,7 +7,6 @@ import { useLocale, useTranslations } from 'next-intl';
 import { List as ListIcon, CalendarDays, Plus, Search, CheckSquare } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -407,9 +406,9 @@ function OutfitsPageContent() {
           <h1 className="font-serif text-3xl tracking-tight">{t('title')}</h1>
           <p className="text-muted-foreground">{t('subtitle')}</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-3">
           <div
-            className="inline-flex rounded-full border-2 border-muted overflow-hidden"
+            className="inline-flex h-11 rounded-full border-2 border-muted overflow-hidden"
             role="group"
             aria-label={t('viewToggle')}
           >
@@ -418,7 +417,7 @@ function OutfitsPageContent() {
               onClick={() => handleViewChange('list')}
               aria-pressed={view === 'list'}
               className={cn(
-                'inline-flex items-center gap-1.5 px-4 py-1.5 text-sm font-medium transition-colors',
+                'inline-flex items-center gap-1.5 px-4 text-sm font-medium transition-colors',
                 view === 'list'
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-background text-muted-foreground hover:text-foreground',
@@ -432,7 +431,7 @@ function OutfitsPageContent() {
               onClick={() => handleViewChange('calendar')}
               aria-pressed={view === 'calendar'}
               className={cn(
-                'inline-flex items-center gap-1.5 px-4 py-1.5 text-sm font-medium transition-colors border-l-2 border-muted',
+                'inline-flex items-center gap-1.5 px-4 text-sm font-medium transition-colors border-l-2 border-muted',
                 view === 'calendar'
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-background text-muted-foreground hover:text-foreground',
@@ -444,6 +443,7 @@ function OutfitsPageContent() {
           </div>
           {view === 'list' && (
             <Button
+              className="h-11"
               variant={selectMode ? 'secondary' : 'outline'}
               onClick={handleToggleSelectMode}
             >
@@ -451,7 +451,7 @@ function OutfitsPageContent() {
               {selectMode ? tc('cancel') : t('bulkActions.select')}
             </Button>
           )}
-          <Button asChild>
+          <Button asChild className="h-11">
             <Link href="/dashboard/outfits/new">
               <Plus className="h-4 w-4 mr-2" />
               {t('newOutfit')}
@@ -469,7 +469,7 @@ function OutfitsPageContent() {
               type="button"
               onClick={() => handleChipClick(c)}
               className={cn(
-                'inline-flex items-center rounded-full border-2 px-4 py-1.5 text-sm font-medium transition-all',
+                'inline-flex items-center min-h-10 rounded-full border-2 px-4 text-sm font-medium transition-colors',
                 chip === c
                   ? 'border-primary bg-primary/10 text-primary'
                   : 'border-muted bg-background hover:border-muted-foreground/50',
@@ -481,7 +481,7 @@ function OutfitsPageContent() {
         </div>
 
         {chip === 'my-looks' && (
-          <div className="relative ml-auto min-w-[220px]">
+          <div className="relative w-full sm:ml-auto sm:w-[220px]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder={t('search')}
@@ -493,9 +493,9 @@ function OutfitsPageContent() {
         )}
 
         {listQuery.data && (
-          <Badge variant="outline" className="ml-auto">
+          <p className="w-full text-sm text-muted-foreground sm:ml-auto sm:w-auto">
             {t('totalCount', { count: total })}
-          </Badge>
+          </p>
         )}
       </div>
       )}
@@ -555,7 +555,7 @@ function OutfitsPageContent() {
           )}
         </>
       ) : (
-        <div className="grid lg:grid-cols-[360px_1fr] gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)] gap-6">
           <Card className="h-fit">
             <CardContent className="p-4">
               {calendarLoading ? (

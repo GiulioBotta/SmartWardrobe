@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { Calendar } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -29,18 +28,13 @@ import { isSameDay, parseISO } from 'date-fns';
 import { formatDate, parseDateString } from '@/lib/utils';
 import { useUserToday } from '@/lib/hooks/use-user';
 
-function EmptyHistory({ t }: { t: (key: string) => string }) {
+// An empty month, or filters that match nothing; it says nothing about the months before.
+function EmptyHistory({ filtered, t }: { filtered: boolean; t: (key: string) => string }) {
   return (
-    <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
-      <div className="rounded-full bg-muted p-6 mb-4">
-        <Calendar className="h-12 w-12 text-muted-foreground" />
-      </div>
-      <h3 className="text-lg font-semibold mb-2">{t('empty.title')}</h3>
-      <p className="text-muted-foreground mb-6 max-w-sm">
-        {t('empty.description')}
-      </p>
-      <Button variant="outline" asChild>
-        <a href="/dashboard/suggest">{t('empty.getFirstSuggestion')}</a>
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">{t(filtered ? 'empty.filtered' : 'empty.month')}</p>
+      <Button variant="outline" className="h-11" asChild>
+        <a href="/dashboard/suggest">{t('empty.suggest')}</a>
       </Button>
     </div>
   );
@@ -49,14 +43,11 @@ function EmptyHistory({ t }: { t: (key: string) => string }) {
 function EmptyDate({ date, t }: { date: Date; t: (key: string, params?: Record<string, string | number>) => string }) {
   const locale = useLocale();
   return (
-    <div className="flex flex-col items-center justify-center py-8 px-4 text-center">
-      <Calendar className="h-8 w-8 text-muted-foreground mb-2" />
-      <p className="text-sm text-muted-foreground">
-        {t('noOutfitsForDate', {
-          date: formatDate(date, locale, { month: 'long', day: 'numeric', year: 'numeric' }),
-        })}
-      </p>
-    </div>
+    <p className="text-sm text-muted-foreground">
+      {t('noOutfitsForDate', {
+        date: formatDate(date, locale, { month: 'long', day: 'numeric', year: 'numeric' }),
+      })}
+    </p>
   );
 }
 
@@ -148,7 +139,7 @@ export function HistoryView() {
 
   if (isError) {
     return (
-      <div className="text-center py-8 text-red-500">
+      <div className="text-center py-8 text-destructive">
         {t('loadError')}
       </div>
     );
@@ -167,9 +158,9 @@ export function HistoryView() {
       </div>
 
       {/* Filters */}
-      <div className="flex gap-3 flex-wrap">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-3">
         <Select value={filters.occasion || 'all'} onValueChange={handleOccasionChange}>
-          <SelectTrigger className="w-[150px]">
+          <SelectTrigger className="h-11 text-left sm:w-[180px]">
             <SelectValue placeholder={t('filters.allOccasions')} />
           </SelectTrigger>
           <SelectContent>
@@ -185,7 +176,7 @@ export function HistoryView() {
       </div>
 
       {/* Main content - two column layout */}
-      <div className="grid lg:grid-cols-[350px_1fr] gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-[350px_minmax(0,1fr)] gap-6">
         {/* Calendar column */}
         <Card className="h-fit order-2 lg:order-1">
           <CardContent className="p-4">
@@ -221,7 +212,7 @@ export function HistoryView() {
           {isLoading ? (
             <LoadingSkeleton />
           ) : !data || data.outfits.length === 0 ? (
-            <EmptyHistory t={t} />
+            <EmptyHistory filtered={!!(filters.occasion || filters.status)} t={t} />
           ) : selectedDate && selectedDateOutfits.length === 0 ? (
             <EmptyDate date={selectedDate} t={t} />
           ) : (

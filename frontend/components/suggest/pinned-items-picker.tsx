@@ -3,9 +3,8 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
-import { Plus, Shirt, Sparkles, X } from 'lucide-react';
+import { Plus, Shirt, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import {
   Dialog,
   DialogContent,
@@ -45,12 +44,9 @@ export function PinnedItemsPicker({
   };
 
   return (
-    <div className="space-y-3 pt-1 border-t">
+    <div className="space-y-3 pt-6 border-t">
       <div className="space-y-0.5">
-        <h2 className="font-semibold text-sm sm:text-base flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-primary" />
-          {t('title')}
-        </h2>
+        <h2 className="font-semibold">{t('title')}</h2>
         <p className="text-xs text-muted-foreground">{t('subtitle', { max: MAX_PINNED_ITEMS })}</p>
       </div>
 
@@ -59,9 +55,9 @@ export function PinnedItemsPicker({
           {items.map((item) => (
             <div
               key={item.id}
-              className="flex items-center justify-between p-2 rounded-xl border bg-card/80 shadow-sm gap-2"
+              className="flex items-center justify-between p-2 rounded-xl border gap-2"
             >
-              <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex items-center gap-3 min-w-0">
                 <div className="relative w-11 h-11 rounded-lg overflow-hidden border bg-muted flex-shrink-0">
                   {item.thumbnail_url || item.image_url ? (
                     <Image
@@ -78,10 +74,8 @@ export function PinnedItemsPicker({
                   )}
                 </div>
                 <div className="min-w-0">
-                  <Badge variant="secondary" className="text-[10px] capitalize px-1.5 py-0">
-                    {typeLabel(item.type)}
-                  </Badge>
                   <p className="text-sm font-medium truncate">{item.name || typeLabel(item.type)}</p>
+                  <p className="text-xs capitalize text-muted-foreground">{typeLabel(item.type)}</p>
                 </div>
               </div>
               <Button
@@ -89,7 +83,7 @@ export function PinnedItemsPicker({
                 variant="ghost"
                 size="icon"
                 onClick={() => toggle(item)}
-                className="h-7 w-7 text-muted-foreground hover:text-destructive flex-shrink-0"
+                className="h-11 w-11 text-muted-foreground hover:text-destructive flex-shrink-0"
                 title={t('remove')}
                 aria-label={t('remove')}
               >
@@ -116,10 +110,7 @@ export function PinnedItemsPicker({
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="sm:max-w-xl max-h-[85vh] flex flex-col p-6">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-primary" />
-              {t('dialogTitle')}
-            </DialogTitle>
+            <DialogTitle>{t('dialogTitle')}</DialogTitle>
             <DialogDescription>
               {t('dialogDescription', { count: items.length, max: MAX_PINNED_ITEMS })}
             </DialogDescription>
@@ -135,7 +126,7 @@ export function PinnedItemsPicker({
                 type="button"
                 variant={filterType === cat.value ? 'default' : 'outline'}
                 size="sm"
-                className="text-xs h-7 px-2.5 rounded-full flex-shrink-0"
+                className="h-9 px-3 rounded-full flex-shrink-0"
                 onClick={() => setFilterType(cat.value)}
               >
                 {cat.label}
@@ -161,7 +152,7 @@ export function PinnedItemsPicker({
                 variant="ghost"
                 size="sm"
                 onClick={() => onChange([])}
-                className="text-xs text-muted-foreground hover:text-destructive"
+                className="text-muted-foreground hover:text-destructive"
               >
                 {t('clear')}
               </Button>

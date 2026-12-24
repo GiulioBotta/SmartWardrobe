@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useSession } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
-import { Loader2, RefreshCw, Shirt } from 'lucide-react';
+import { Loader2, Shirt } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -75,12 +75,9 @@ export function SwapItemDialog({
 
   return (
     <Dialog open={!!item} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <RefreshCw className="h-5 w-5 text-primary" />
-            {t('title', { item: itemLabel })}
-          </DialogTitle>
+      <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader className="pr-8 text-left">
+          <DialogTitle className="leading-snug">{t('title', { item: itemLabel })}</DialogTitle>
           <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
 
@@ -97,7 +94,7 @@ export function SwapItemDialog({
         ) : options && options.length === 0 ? (
           <p className="text-sm text-muted-foreground py-6 text-center">{t('none')}</p>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5" data-testid="swap-options">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3" data-testid="swap-options">
             {(options ?? []).map((option, index) => (
               <button
                 key={option.id}
@@ -106,11 +103,11 @@ export function SwapItemDialog({
                 onClick={() => choose(option)}
                 data-testid="swap-option"
                 className={cn(
-                  'group relative rounded-xl border overflow-hidden bg-muted/30 text-left hover:shadow-md hover:border-primary/60 transition-all disabled:opacity-60',
+                  'relative flex flex-col rounded-xl border overflow-hidden bg-muted/30 text-left hover:border-primary/60 transition-colors disabled:opacity-60',
                   index === 0 && 'ring-2 ring-primary/20 border-primary/40'
                 )}
               >
-                <div className="aspect-square relative">
+                <div className="aspect-square relative w-full">
                   {option.thumbnail_url ? (
                     <Image
                       src={option.thumbnail_url}
@@ -131,10 +128,10 @@ export function SwapItemDialog({
                   )}
                 </div>
                 <div className="p-2">
-                  <p className="text-xs sm:text-sm font-medium truncate">
+                  <p className="text-sm font-medium line-clamp-2">
                     {option.name || typeLabel(option.type)}
                   </p>
-                  {index === 0 && <p className="text-[10px] text-primary">{t('bestMatch')}</p>}
+                  {index === 0 && <p className="text-xs text-muted-foreground">{t('bestMatch')}</p>}
                 </div>
               </button>
             ))}

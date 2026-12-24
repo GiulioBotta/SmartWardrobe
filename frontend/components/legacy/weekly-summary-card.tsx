@@ -1,6 +1,6 @@
 'use client';
 
-// Fork: moved unchanged from the upstream dashboard, which Wearly's "Oggi" home replaced.
+// Fork: moved from the upstream dashboard, which Wearly's "Oggi" home replaced.
 import { TrendingUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -45,11 +45,11 @@ export function WeeklySummaryCard() {
       <CardContent>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <p className="text-2xl font-bold">{wardrobe.outfits_this_week}</p>
+            <p className="text-2xl font-semibold">{wardrobe.outfits_this_week}</p>
             <p className="text-xs text-muted-foreground">{t('weeklySummary.outfits')}</p>
           </div>
           <div>
-            <p className="text-2xl font-bold">
+            <p className="text-2xl font-semibold">
               {wardrobe.acceptance_rate != null ? `${wardrobe.acceptance_rate}%` : '-'}
             </p>
             <p className="text-xs text-muted-foreground">{t('weeklySummary.accepted')}</p>

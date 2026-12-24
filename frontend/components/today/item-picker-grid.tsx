@@ -36,7 +36,7 @@ export function ItemPickerGrid({ groups, selected, onToggle }: ItemPickerGridPro
                   title={label}
                   data-testid="today-item"
                   className={cn(
-                    'relative aspect-square overflow-hidden rounded-md border bg-muted transition',
+                    'relative aspect-square overflow-hidden rounded-md border bg-muted transition-opacity',
                     isSelected ? 'ring-2 ring-primary ring-offset-2 ring-offset-background' : 'hover:opacity-80',
                   )}
                 >

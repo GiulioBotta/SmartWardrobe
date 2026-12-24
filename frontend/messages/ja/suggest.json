@@ -42,11 +42,6 @@
   },
   "generating": "コーデを作成中...",
   "getSuggestion": "提案を取得",
-  "greeting": {
-    "afternoon": "こんにちは",
-    "evening": "こんばんは",
-    "morning": "おはようございます"
-  },
   "location": {
     "notSet": "位置情報が未設定",
     "setDescription": "設定で位置情報を設定すると、天気に合った提案が届きます"
@@ -65,7 +60,7 @@
     "familyRatings": {
       "average": "（平均 {rating} <star></star>）",
       "noRatings": "ファミリーの評価はまだありません。",
-      "noRatingsPrompt": "ファミリーの評価はまだありません。最初に評価しましょう！",
+      "noRatingsPrompt": "ファミリーの評価はまだありません。最初に評価しましょう。",
       "rate": "評価",
       "title": "ファミリー評価"
     },
@@ -78,8 +73,8 @@
     "viewItemDetails": "アイテム詳細を見る"
   },
   "startOver": "最初から",
-  "subtitle": "今日にぴったりのコーデを見つけましょう",
   "tip": "ヒント：",
+  "title": "コーデを提案",
   "tryAnother": "別のコーデ",
   "weather": {
     "feelsLike": "体感 {temp}°",

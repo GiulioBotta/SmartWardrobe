@@ -16,13 +16,13 @@
     "woreInstead": "Stattdessen getragen:"
   },
   "empty": {
-    "description": "Dein Outfit-Empfehlungsverlauf erscheint hier, sobald du Vorschläge erhältst.",
-    "getFirstSuggestion": "Ersten Vorschlag erhalten",
-    "title": "Kein Empfehlungsverlauf"
+    "filtered": "Keine Outfits in diesem Monat passen zu den Filtern.",
+    "month": "Keine Outfits in diesem Monat.",
+    "suggest": "Outfit vorschlagen"
   },
   "filters": {
     "allOccasions": "Alle Anlässe",
-    "allStatus": "Alle Status"
+    "allStatus": "Ohne übersprungene"
   },
   "loadError": "Verlauf konnte nicht geladen werden. Bitte versuche es erneut.",
   "noOutfitsForDate": "Keine Outfits für {date}",

@@ -10,35 +10,36 @@ import { CalendarCheck, Loader2, Repeat, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { OccasionChips } from '@/components/shared/occasion-chips';
-import { Greeting } from '@/components/today/greeting';
 import { InboxReminder } from '@/components/today/inbox-reminder';
 import { ItemPickerGrid } from '@/components/today/item-picker-grid';
 import { OutfitStrip } from '@/components/today/outfit-strip';
 import { TodayBox } from '@/components/today/today-box';
+import { TodayHeading } from '@/components/today/today-heading';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getErrorMessage } from '@/lib/api';
-import { invalidateEveryItemWearCache } from '@/lib/hooks/cache-invalidation';
-import { queryKeys } from '@/lib/hooks/query-keys';
+import { invalidateEveryItemWearCache, invalidateOutfitCaches } from '@/lib/hooks/cache-invalidation';
 import { useItemPages } from '@/lib/hooks/use-items';
 import { useOutfits } from '@/lib/hooks/use-outfits';
 import { usePreferences } from '@/lib/hooks/use-preferences';
 import { useOccasionLabel } from '@/lib/hooks/use-translated-constants';
 import { useUserToday } from '@/lib/hooks/use-user';
 import {
+  NOT_SKIPPED,
+  WORN_WINDOW_DAYS,
   daysAgo,
   groupBySlot,
   logWornToday,
   outfitsToRepeat,
   pendingForToday,
   skipSuggestion,
+  undoWearToday,
   wearSuggestionToday,
   wornOn,
   wornToday,
 } from '@/lib/quick-log';
 import type { Outfit } from '@/lib/types';
 
-const REPEAT_WINDOW_DAYS = 14;
 const ITEM_PAGE_SIZE = 100;
 // Up to 500 pieces; the grid is for picking, not for browsing a huge wardrobe.
 const MAX_ITEM_PAGES = 5;
@@ -58,7 +59,7 @@ export default function TodayHome() {
   const sectionRef = useRef<HTMLElement>(null);
 
   const { data: outfitList, isLoading: outfitsLoading } = useOutfits(
-    { date_from: daysAgo(today, REPEAT_WINDOW_DAYS), date_to: today },
+    { date_from: daysAgo(today, WORN_WINDOW_DAYS), date_to: today, status: NOT_SKIPPED },
     1,
     100,
   );
@@ -80,9 +81,7 @@ export default function TodayHome() {
   const chosenOccasion = occasion ?? prefs?.default_occasion ?? 'casual';
 
   const refreshWearCaches = () => {
-    queryClient.invalidateQueries({ queryKey: queryKeys.outfits.all });
-    queryClient.invalidateQueries({ queryKey: queryKeys.pendingOutfits.all });
-    queryClient.invalidateQueries({ queryKey: queryKeys.analytics.all });
+    invalidateOutfitCaches(queryClient);
     invalidateEveryItemWearCache(queryClient);
   };
 
@@ -105,6 +104,14 @@ export default function TodayHome() {
     },
     onError: (error) => toast.error(getErrorMessage(error, tLog('wornFailed'))),
   });
+  const undoWear = useMutation({
+    mutationFn: (outfit: Outfit) => undoWearToday(outfit.id),
+    onSuccess: () => {
+      toast.success(t('wearUndone'));
+      refreshWearCaches();
+    },
+    onError: (error) => toast.error(getErrorMessage(error, t('undoFailed'))),
+  });
 
   const open = (next: Mode) => {
     setMode(next);
@@ -125,7 +132,7 @@ export default function TodayHome() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-8 pb-40 lg:pb-24">
-      <Greeting today={today} />
+      <TodayHeading today={today} />
 
       {outfitsLoading ? (
         <Skeleton className="h-48 w-full rounded-2xl" />
@@ -133,11 +140,12 @@ export default function TodayHome() {
         <TodayBox
           loggedToday={loggedToday}
           pending={pending}
-          busy={answer.isPending}
+          busy={answer.isPending || undoWear.isPending}
           onPick={() => open('pick')}
           onRepeat={() => open('repeat')}
           onWear={(outfit) => answer.mutate({ outfit, wear: true })}
           onSkip={(outfit) => answer.mutate({ outfit, wear: false })}
+          onUndoWear={(outfit) => undoWear.mutate(outfit)}
         />
       )}
 
@@ -174,9 +182,8 @@ export default function TodayHome() {
                   </div>
                   <OutfitStrip items={outfit.items} />
                   <Button
-                    size="sm"
                     variant="outline"
-                    className="w-full"
+                    className="h-11 w-full"
                     disabled={log.isPending}
                     onClick={() => log.mutate({ itemIds: outfit.items.map((i) => i.id), occasion: outfit.occasion })}
                   >
@@ -216,11 +223,11 @@ export default function TodayHome() {
             </div>
             <div className="flex items-center gap-2">
               <span className="mr-auto text-sm font-medium">{tLog('selected', { count: selected.size })}</span>
-              <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())} aria-label={tLog('clear')}>
+              <Button size="icon" variant="ghost" className="h-11 w-11" onClick={() => setSelected(new Set())} aria-label={tLog('clear')}>
                 <X className="h-4 w-4" />
               </Button>
               <Button
-                size="sm"
+                className="h-11"
                 disabled={log.isPending}
                 onClick={() => log.mutate({ itemIds: Array.from(selected), occasion: chosenOccasion })}
               >

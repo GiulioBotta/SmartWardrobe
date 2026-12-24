@@ -51,7 +51,7 @@ function Chip({
       aria-pressed={active}
       data-testid={testId}
       className={cn(
-        'px-2.5 py-1 rounded-full border text-xs transition-all',
+        'min-h-9 px-3 rounded-full border text-xs transition-colors',
         active
           ? 'border-primary bg-primary/10 text-primary'
           : 'border-muted bg-background hover:border-primary/50'
@@ -82,7 +82,7 @@ export function OutfitFilterPanel({
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
       <CollapsibleTrigger asChild>
         <button
-          className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          className="flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
           data-testid="filters-toggle"
         >
           <ChevronDown className={cn('h-4 w-4 transition-transform', isOpen && 'rotate-180')} />
@@ -124,7 +124,7 @@ export function OutfitFilterPanel({
                     data-choice={choice}
                     title={colorLabel(c.value)}
                     className={cn(
-                      'flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full border text-xs transition-all',
+                      'flex min-h-9 items-center gap-1.5 pl-2 pr-3 rounded-full border text-xs transition-colors',
                       choice === 'keep' && 'border-primary bg-primary/10 text-primary',
                       choice === 'avoid' && 'border-destructive/60 bg-destructive/10 text-destructive line-through',
                       choice === 'none' && 'border-muted bg-background hover:border-primary/50'
@@ -187,7 +187,7 @@ export function OutfitFilterPanel({
               />
               {t('favoritesOnly')}
             </label>
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-sm text-muted-foreground">{t('notWorn')}</span>
               <Chip
                 active={!filters.not_worn_in_days}

@@ -42,11 +42,6 @@
   },
   "generating": "코디를 만들고 있어요...",
   "getSuggestion": "추천 받기",
-  "greeting": {
-    "afternoon": "좋은 오후예요",
-    "evening": "좋은 저녁이에요",
-    "morning": "좋은 아침이에요"
-  },
   "location": {
     "notSet": "위치가 설정되지 않았어요",
     "setDescription": "설정에서 위치를 등록하면 날씨 기반 추천을 받을 수 있어요"
@@ -65,7 +60,7 @@
     "familyRatings": {
       "average": "(평균 {rating} <star></star>)",
       "noRatings": "아직 가족 평가가 없어요.",
-      "noRatingsPrompt": "아직 가족 평가가 없어요. 첫 번째로 평가해 보세요!",
+      "noRatingsPrompt": "아직 가족 평가가 없어요. 첫 번째로 평가해 보세요.",
       "rate": "평가",
       "title": "가족 평가"
     },
@@ -78,8 +73,8 @@
     "viewItemDetails": "아이템 상세보기"
   },
   "startOver": "처음부터 다시",
-  "subtitle": "오늘 하루에 딱 맞는 코디를 찾아볼까요",
   "tip": "팁:",
+  "title": "코디 추천",
   "tryAnother": "다른 코디",
   "weather": {
     "feelsLike": "체감 {temp}°",

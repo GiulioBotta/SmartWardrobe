@@ -16,13 +16,13 @@
     "woreInstead": "대신 입은 옷:"
   },
   "empty": {
-    "description": "코디 추천을 받기 시작하면 여기에 기록이 표시돼요.",
-    "getFirstSuggestion": "첫 추천 받기",
-    "title": "추천 기록이 없어요"
+    "filtered": "이 달에는 필터에 맞는 코디가 없어요.",
+    "month": "이 달에는 코디가 없어요.",
+    "suggest": "코디 추천"
   },
   "filters": {
     "allOccasions": "전체 상황",
-    "allStatus": "전체 상태"
+    "allStatus": "건너뜀 제외"
   },
   "loadError": "기록을 불러오지 못했어요. 다시 시도해 주세요.",
   "noOutfitsForDate": "{date}에 코디가 없어요",

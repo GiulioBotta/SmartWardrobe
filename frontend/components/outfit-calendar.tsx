@@ -136,8 +136,8 @@ export function OutfitCalendar({
                   {hasOnDemand && (
                     <span
                       className={cn(
-                        'w-1.5 h-1.5 rounded-full',
-                        isSelected ? 'bg-primary-foreground' : 'bg-orange-500'
+                        'w-1.5 h-1.5 rounded-full border',
+                        isSelected ? 'border-primary-foreground' : 'border-primary'
                       )}
                     />
                   )}
@@ -155,7 +155,7 @@ export function OutfitCalendar({
           <span>{t('legendScheduled')}</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-orange-500" />
+          <span className="w-2 h-2 rounded-full border border-primary" />
           <span>{t('legendOnDemand')}</span>
         </div>
       </div>

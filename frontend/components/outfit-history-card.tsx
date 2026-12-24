@@ -132,7 +132,7 @@ export function OutfitHistoryCard({ outfit, onFeedback, onPreview }: OutfitHisto
                     key={item.id}
                     type="button"
                     onClick={() => setPreviewItem(item)}
-                    className="w-14 h-14 rounded-lg bg-muted overflow-hidden relative border hover:ring-2 ring-primary transition-all"
+                    className="w-14 h-14 rounded-lg bg-muted overflow-hidden relative border hover:ring-2 ring-primary transition-shadow"
                     title={item.name || typeLabel(item.type)}
                   >
                     {item.thumbnail_url ? (
@@ -202,7 +202,7 @@ export function OutfitHistoryCard({ outfit, onFeedback, onPreview }: OutfitHisto
               <Button
                 size="sm"
                 variant="outline"
-                className="flex-1 h-8 text-xs"
+                className="flex-1 h-10"
                 onClick={handleReject}
                 disabled={rejectOutfit.isPending}
               >
@@ -211,7 +211,7 @@ export function OutfitHistoryCard({ outfit, onFeedback, onPreview }: OutfitHisto
               </Button>
               <Button
                 size="sm"
-                className="flex-1 h-8 text-xs"
+                className="flex-1 h-10"
                 onClick={handleAccept}
                 disabled={acceptOutfit.isPending}
               >
@@ -225,7 +225,7 @@ export function OutfitHistoryCard({ outfit, onFeedback, onPreview }: OutfitHisto
             <Button
               size="sm"
               variant="outline"
-              className="w-full h-8 text-xs"
+              className="w-full h-10"
               onClick={onFeedback}
             >
               <Star className="h-3 w-3 mr-1" />
@@ -264,7 +264,7 @@ export function OutfitHistoryCard({ outfit, onFeedback, onPreview }: OutfitHisto
             <Badge variant="secondary" className="capitalize">
               {previewItem?.type}
             </Badge>
-            <Button variant="outline" size="sm" className="w-full h-8 text-xs gap-1.5" asChild>
+            <Button variant="outline" size="sm" className="w-full h-10 gap-1.5" asChild>
               <Link href={`/dashboard/wardrobe?item=${previewItem?.id}`}>
                 <ExternalLink className="h-3 w-3" />
                 {t('viewItemDetails')}

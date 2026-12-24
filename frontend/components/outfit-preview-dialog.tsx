@@ -186,7 +186,7 @@ export function OutfitPreviewDialog({ outfit, open, onClose, isOwner = true }: O
                   onClick={() => handleRotate('ccw')}
                   disabled={rotateImage.isPending}
                   title={t('rotateLeft')}
-                  className="h-8 w-8"
+                  className="h-10 w-10"
                 >
                   {rotateImage.isPending ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -200,7 +200,7 @@ export function OutfitPreviewDialog({ outfit, open, onClose, isOwner = true }: O
                   onClick={() => handleRotate('cw')}
                   disabled={rotateImage.isPending}
                   title={t('rotateRight')}
-                  className="h-8 w-8"
+                  className="h-10 w-10"
                 >
                   {rotateImage.isPending ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -213,7 +213,7 @@ export function OutfitPreviewDialog({ outfit, open, onClose, isOwner = true }: O
             {currentItem.name && (
               <p className="font-medium break-words">{currentItem.name}</p>
             )}
-            <Button variant="outline" size="sm" className="h-7 text-xs gap-1.5 mt-1" asChild>
+            <Button variant="outline" size="sm" className="h-10 gap-1.5 mt-1" asChild>
               <Link href={`/dashboard/wardrobe?item=${currentItem.id}`}>
                 <ExternalLink className="h-3 w-3" />
                 {t('viewItemDetails')}
@@ -293,7 +293,7 @@ export function OutfitPreviewDialog({ outfit, open, onClose, isOwner = true }: O
                       {t.rich('familyRatings.average', {
                         rating: outfit.family_rating_average?.toFixed(1) ?? '',
                         star: () => (
-                          <Star className="h-3 w-3 inline fill-yellow-400 text-yellow-400" />
+                          <Star className="h-3 w-3 inline fill-brand text-brand" />
                         ),
                       })}
                     </span>
@@ -304,7 +304,7 @@ export function OutfitPreviewDialog({ outfit, open, onClose, isOwner = true }: O
                     size="sm"
                     variant="outline"
                     onClick={() => setShowRatingForm(true)}
-                    className="h-7 text-xs"
+                    className="h-9"
                   >
                     <Star className="h-3 w-3 mr-1" />
                     {t('familyRatings.rate')}

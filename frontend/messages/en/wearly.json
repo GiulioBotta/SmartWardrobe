@@ -9,21 +9,16 @@
     "settings": "Settings"
   },
   "today": {
-    "greeting": {
-      "morning": "Good morning, {name}",
-      "afternoon": "Good afternoon, {name}",
-      "evening": "Good evening, {name}",
-      "morningNoName": "Good morning",
-      "afternoonNoName": "Good afternoon",
-      "eveningNoName": "Good evening"
-    },
     "question": "What are you wearing today?",
-    "nothingYet": "Nothing logged yet.",
+    "nothingYet": "Nothing logged yet",
     "suggest": "Suggest an outfit",
     "pick": "I'll pick",
     "repeat": "Wear a look again",
     "loggedTitle": "Today you're wearing",
     "addAnother": "Add another outfit",
+    "changedMind": "I changed my mind",
+    "wearUndone": "Removed from what you wore today",
+    "undoFailed": "Couldn't undo it",
     "proposedTitle": "Here's today's suggestion",
     "wearIt": "Wearing it today",
     "skip": "Skip",

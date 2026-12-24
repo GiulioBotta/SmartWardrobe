@@ -16,13 +16,13 @@
     "woreInstead": "代わりに着たもの："
   },
   "empty": {
-    "description": "コーデの提案を受け始めると、ここに推薦履歴が表示されます。",
-    "getFirstSuggestion": "最初の提案を取得",
-    "title": "推薦履歴なし"
+    "filtered": "この月に条件に合うコーデはありません。",
+    "month": "この月のコーデはありません。",
+    "suggest": "コーデを提案"
   },
   "filters": {
     "allOccasions": "すべてのシーン",
-    "allStatus": "すべてのステータス"
+    "allStatus": "スキップ以外"
   },
   "loadError": "履歴の読み込みに失敗しました。もう一度お試しください。",
   "noOutfitsForDate": "{date}にコーデはありません",
