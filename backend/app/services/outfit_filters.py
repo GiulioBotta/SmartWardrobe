@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.models.item import ClothingItem
 from app.services.ai_service import VALID_PATTERNS, VALID_SEASONS
+from app.services.outfit_layers import worn_types
 from app.utils.clothing import REGION_SLOTS, _slots_for_type, covered_regions
 from app.utils.garment_vocabulary import (
     COLORS,
@@ -112,14 +113,15 @@ def check_pinned_conflicts(pinned: list[ClothingItem]) -> None:
     The upstream path silently keeps the first one; the fork reports it instead.
     """
     claimed: dict[str, ClothingItem] = {}
+    types = worn_types([i.id for i in pinned], {i.id: (i.type or "").lower() for i in pinned})
     for item in pinned:
-        for slot in sorted(_slots_for_type((item.type or "").lower())):
+        for slot in sorted(_slots_for_type(types[item.id])):
             if slot in claimed:
                 raise OutfitFilterError(
                     f"Pinned items {describe_item(claimed[slot])} and {describe_item(item)} "
                     f"both fill the {slot.replace('_', ' ')} slot; unpin one of them."
                 )
-        for slot in _slots_for_type((item.type or "").lower()):
+        for slot in _slots_for_type(types[item.id]):
             claimed[slot] = item
 
 

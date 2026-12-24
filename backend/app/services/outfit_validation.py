@@ -15,6 +15,7 @@ from app.services.item_scorer import (
     _fit_factors,
     _recency_score,
 )
+from app.services.outfit_layers import worn_types
 from app.services.weather_service import WeatherData
 from app.utils.clothing import deduplicate_by_body_slot, has_wearable_piece, missing_regions
 
@@ -30,8 +31,12 @@ def validate_outfit_choice(
     number_map: dict[int, UUID],
     item_type_map: dict[UUID, str],
     pinned_ids: set[UUID],
+    required_outer: set[UUID] = frozenset(),
 ) -> tuple[list[UUID] | None, str | None]:
-    """The outfit's item ids if the choice is valid as given, else (None, reason)."""
+    """The outfit's item ids if the choice is valid as given, else (None, reason).
+
+    `required_outer` holds the jackets that suit the weather, one of which must be worn.
+    """
     if not isinstance(outfit_data, dict):
         return None, "an outfit was not a JSON object"
     numbers = outfit_data.get("items")
@@ -49,8 +54,11 @@ def validate_outfit_choice(
 
     if not pinned_ids <= set(ids):
         return None, "an outfit left out a mandatory item"
-    if deduplicate_by_body_slot(ids, item_type_map, mandatory_item_ids=pinned_ids) != ids:
+    worn = worn_types(ids, item_type_map)
+    if deduplicate_by_body_slot(ids, worn, mandatory_item_ids=pinned_ids) != ids:
         return None, "an outfit had two pieces for the same body slot"
+    if required_outer and not required_outer & set(ids):
+        return None, "an outfit had no suitable jacket or coat for the weather"
     if not has_wearable_piece(ids, item_type_map) or missing_regions(ids, item_type_map):
         return None, "an outfit was incomplete"
     return ids, None

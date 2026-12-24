@@ -18,9 +18,10 @@ from app.models.preference import UserPreference
 from app.models.user import User
 from app.services.combo_scorer import score_combo
 from app.services.item_scorer import get_season
+from app.services.outfit_layers import is_knit, is_outerwear, is_plain_top
 from app.services.outfit_validation import fit_and_recency
 from app.services.weather_service import WeatherData
-from app.utils.garment_vocabulary import ITEM_ROLE, WORN_ALONE_TYPES
+from app.utils.garment_vocabulary import ITEM_ROLE
 from app.utils.timezone import get_user_today
 
 DEFAULT_SWAP_OPTIONS = 6
@@ -58,14 +59,18 @@ def _role(item: ClothingItem) -> str | None:
     return ITEM_ROLE.get((item.type or "").lower())
 
 
-def _same_slot(candidate: ClothingItem, target: ClothingItem) -> bool:
-    # A hoodie standing in for a top may be swapped for a top and vice versa.
-    def slot(i: ClothingItem) -> str | None:
-        if (i.type or "").lower() in WORN_ALONE_TYPES and _role(target) == "base_top":
-            return "base_top"
-        return _role(i)
-
-    return slot(candidate) is not None and slot(candidate) == slot(target)
+def _same_slot(candidate: ClothingItem, target: ClothingItem, staying: list[ClothingItem]) -> bool:
+    if is_plain_top(target) or is_knit(target):
+        # With both on, a shirt is swapped for a top and the sweater over it for a knit; worn
+        # alone either may replace the other.
+        if is_plain_top(target) and any(is_knit(i) for i in staying):
+            return is_plain_top(candidate)
+        if is_knit(target) and any(is_plain_top(i) for i in staying):
+            return is_knit(candidate) or _role(candidate) == "mid_layer"
+        return is_plain_top(candidate) or is_knit(candidate)
+    if is_outerwear(target):
+        return is_outerwear(candidate)
+    return _role(candidate) is not None and _role(candidate) == _role(target)
 
 
 async def swap_options(
@@ -104,7 +109,7 @@ async def swap_options(
             )
         )
     ).scalars()
-    candidates = [i for i in wardrobe if i.id not in in_outfit and _same_slot(i, target)]
+    candidates = [i for i in wardrobe if i.id not in in_outfit and _same_slot(i, target, staying)]
     if not candidates:
         return []
 

@@ -108,3 +108,25 @@ class TestSwapOptions:
             headers=auth_headers,
         )
         assert missing.status_code == 404
+
+    async def test_layers_are_swapped_within_their_own_layer(self, db_session, test_user):
+        shirt, knit, coat = (
+            _item(test_user, "shirt"),
+            _item(test_user, "sweater"),
+            _item(test_user, "coat"),
+        )
+        tee, hoodie, jacket = (
+            _item(test_user, "t-shirt"),
+            _item(test_user, "hoodie"),
+            _item(test_user, "jacket"),
+        )
+        db_session.add_all([shirt, knit, coat, tee, hoodie, jacket])
+        await db_session.commit()
+        outfit = await _outfit(db_session, test_user, [shirt, knit, coat])
+
+        async def options(target):
+            return {o.id for o in await swap_options(db_session, test_user, outfit.id, target.id)}
+
+        assert await options(shirt) == {tee.id}
+        assert await options(knit) == {hoodie.id}
+        assert await options(coat) == {jacket.id}

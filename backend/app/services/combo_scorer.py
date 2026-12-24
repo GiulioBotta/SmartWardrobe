@@ -8,17 +8,22 @@ ones reach the model. The same list is the fallback when the model's answer is u
 
 from dataclasses import dataclass, field
 from itertools import product
+from math import ceil
 from statistics import mean
 from uuid import UUID
 
 from app.models.item import ClothingItem
 from app.services.outfit_filters import NEUTRAL_COLORS, formality_level
-from app.utils.garment_vocabulary import ITEM_ROLE, WORN_ALONE_TYPES, canonical_color
+from app.services.outfit_layers import is_knit, is_outerwear, is_plain_top
+from app.utils.garment_vocabulary import ITEM_ROLE, canonical_color
 
 DEFAULT_TOP_COMBOS = 15
 # Best-fitting options kept per slot before combining, which bounds the product
-# (12 * 12 * 8 * 5 = 5760 outfits at most).
+# (32 uppers with layers * 12 * 8 * 5 = 15360 outfits at most).
 SLOT_OPTIONS = {"upper": 12, "lower": 12, "full_body": 8, "feet": 8, "outer": 5}
+# Tops and knits tried together when layering, on top of the "upper" options worn alone.
+LAYER_TOPS = 4
+LAYER_KNITS = 5
 # A piece may lead at most this many of the kept outfits, so the model sees variety
 # instead of fifteen outfits around the single best top.
 MAX_REUSE_PER_ITEM = 5
@@ -104,7 +109,12 @@ def score_combo(
     good_pairs: dict[UUID, list[UUID]],
 ) -> Combo:
     ids = tuple(i.id for i in items)
-    fit = mean(item_fit.get(i, 1.0) for i in ids)
+    # What goes under a knit does not have to be warm on its own.
+    knit_fit = max((item_fit.get(i.id, 1.0) for i in items if is_knit(i)), default=0.0)
+    fit = mean(
+        max(item_fit.get(i.id, 1.0), knit_fit) if is_plain_top(i) else item_fit.get(i.id, 1.0)
+        for i in items
+    )
     recency = mean(item_recency.get(i, 1.0) for i in ids)
     harmony = color_harmony(items)
     formality = formality_coherence(items)
@@ -123,6 +133,44 @@ def _best(items: list[ClothingItem], item_fit: dict[UUID, float], n: int) -> lis
     return sorted(items, key=lambda i: item_fit.get(i.id, 1.0), reverse=True)[:n]
 
 
+def _upper_options(
+    pinned: list[ClothingItem],
+    free: list[ClothingItem],
+    item_fit: dict[UUID, float],
+    layered: bool,
+    cold: bool,
+) -> list[tuple[ClothingItem, ...]]:
+    """What dresses the upper body: a top, a knit, or (when layering) a knit over a top.
+
+    In the cold a top is not left on its own when there is a knit to wear over it.
+    """
+    pinned_tops = tuple(i for i in pinned if is_plain_top(i))
+    pinned_knits = tuple(i for i in pinned if is_knit(i))
+    if pinned_tops and pinned_knits:
+        return [pinned_tops[:1] + pinned_knits]
+    free_tops = [i for i in free if is_plain_top(i)]
+    free_knits = [i for i in free if is_knit(i)]
+    if pinned_tops:
+        alone = [pinned_tops[:1]]
+        pairs = [(pinned_tops[0], k) for k in _best(free_knits, item_fit, LAYER_KNITS)]
+    elif pinned_knits:
+        alone = [pinned_knits]
+        pairs = [(top, *pinned_knits) for top in _best(free_tops, item_fit, LAYER_TOPS)]
+        return alone + (pairs if layered else [])
+    else:
+        pool = free_knits if cold and free_knits else free_tops + free_knits
+        alone = [(i,) for i in _best(pool, item_fit, SLOT_OPTIONS["upper"])]
+        pairs = [
+            (top, knit)
+            for top in _best(free_tops, item_fit, LAYER_TOPS)
+            for knit in _best(free_knits, item_fit, LAYER_KNITS)
+        ]
+        return alone + (pairs if layered else [])
+    if not layered:
+        return alone
+    return pairs if cold and pairs else alone + pairs
+
+
 def build_combos(
     candidates: list[ClothingItem],
     pinned_ids: set[UUID],
@@ -131,57 +179,52 @@ def build_combos(
     good_pairs: dict[UUID, list[UUID]],
     need_outer: bool,
     top_n: int = DEFAULT_TOP_COMBOS,
+    outer_pool: list[ClothingItem] | None = None,
+    cold: bool = False,
 ) -> list[Combo]:
     """The top_n best outfits, every one containing every pinned piece.
 
     Pinned pieces take their slot outright; pinned pieces outside the core slots (a
     cardigan, a bag, a tie) ride along in every outfit. A slot the wardrobe has nothing
     for is skipped rather than blocking every outfit, as upstream's missing_regions does.
+    `outer_pool` limits the jackets to those that suit the weather; None allows any.
     """
     pinned = [i for i in candidates if i.id in pinned_ids]
     free = [i for i in candidates if i.id not in pinned_ids]
 
-    def options(roles: set[str], slot: str, extra: list[ClothingItem] = ()) -> list:
+    def options(roles: set[str], slot: str) -> list[tuple[ClothingItem, ...]]:
         chosen = [i for i in pinned if _role(i) in roles]
-        if chosen:
-            return chosen[:1]
-        pool = [i for i in free if _role(i) in roles] + list(extra)
-        return _best(pool, item_fit, SLOT_OPTIONS[slot])
+        if not chosen:
+            chosen = _best([i for i in free if _role(i) in roles], item_fit, SLOT_OPTIONS[slot])
+        else:
+            chosen = chosen[:1]
+        return [(i,) for i in chosen]
 
-    # A pinned hoodie dresses the upper body unless a real top is pinned too.
-    pinned_tops = [i for i in pinned if _role(i) in UPPER_ROLES]
-    hoodies_pinned = [i for i in pinned if (i.type or "").lower() in WORN_ALONE_TYPES]
-    if hoodies_pinned and not pinned_tops:
-        upper = hoodies_pinned[:1]
-    else:
-        worn_alone = [i for i in free if (i.type or "").lower() in WORN_ALONE_TYPES]
-        upper = options(UPPER_ROLES, "upper", worn_alone)
+    any_full_pinned = any(_role(i) in FULL_BODY_ROLES for i in pinned)
+    upper = _upper_options(pinned, free, item_fit, layered=need_outer or cold, cold=cold)
     lower = options(LOWER_ROLES, "lower")
     full_body = options(FULL_BODY_ROLES, "full_body")
     feet = options(FEET_ROLES, "feet")
 
-    upper_ids = {i.id for i in upper}
-    outer_pinned = [i for i in pinned if _role(i) in OUTER_ROLES and i.id not in upper_ids]
+    outer_pinned = [i for i in pinned if is_outerwear(i)]
     if outer_pinned:
         outer = outer_pinned[:1]
     elif need_outer:
-        outer = _best([i for i in free if _role(i) in OUTER_ROLES], item_fit, SLOT_OPTIONS["outer"])
+        allowed = [i for i in free if is_outerwear(i)] if outer_pool is None else outer_pool
+        outer = _best(allowed, item_fit, SLOT_OPTIONS["outer"])
     else:
         outer = []
 
     core_roles = UPPER_ROLES | LOWER_ROLES | FULL_BODY_ROLES | FEET_ROLES | OUTER_ROLES
-    riders = [
-        i
-        for i in pinned
-        if _role(i) not in core_roles and (i.type or "").lower() not in WORN_ALONE_TYPES
-    ]
-
-    any_full_pinned = any(_role(i) in FULL_BODY_ROLES for i in pinned)
-    any_separate_pinned = any(_role(i) in UPPER_ROLES | LOWER_ROLES for i in pinned) or (
-        hoodies_pinned and not pinned_tops
+    # A knit pinned together with a dress goes over it instead of claiming the upper body.
+    riders = tuple(
+        i for i in pinned if _role(i) not in core_roles or (any_full_pinned and is_knit(i))
+    )
+    any_separate_pinned = any(is_plain_top(i) or _role(i) in LOWER_ROLES for i in pinned) or (
+        not any_full_pinned and any(is_knit(i) for i in pinned)
     )
 
-    silhouettes: list[list[list[ClothingItem]]] = []
+    silhouettes: list[list[list[tuple[ClothingItem, ...]]]] = []
     if not any_full_pinned and (upper or lower):
         silhouettes.append([s for s in (upper, lower) if s])
     if not any_separate_pinned and full_body:
@@ -190,9 +233,9 @@ def build_combos(
     combos: list[Combo] = []
     seen: set[frozenset[UUID]] = set()
     for core in silhouettes:
-        slots = core + [s for s in (feet, outer) if s]
+        slots = core + [s for s in (feet, [(i,) for i in outer]) if s]
         for picks in product(*slots):
-            pieces = list(picks) + riders
+            pieces = [i for pick in picks for i in pick] + list(riders)
             ids = frozenset(i.id for i in pieces)
             if len(ids) < len(pieces) or ids in seen:
                 continue
@@ -200,11 +243,17 @@ def build_combos(
             combos.append(score_combo(pieces, item_fit, item_recency, good_pairs))
 
     combos.sort(key=lambda c: c.score, reverse=True)
+    # The weather may leave one or two jackets, which then have to go with every outfit.
+    outer_ids = {i.id for i in outer}
+    outer_reuse = max(MAX_REUSE_PER_ITEM, ceil(top_n / len(outer))) if outer else 0
     kept: list[Combo] = []
     uses: dict[UUID, int] = {}
     for combo in combos:
         free_ids = [i for i in combo.item_ids if i not in pinned_ids]
-        if any(uses.get(i, 0) >= MAX_REUSE_PER_ITEM for i in free_ids):
+        if any(
+            uses.get(i, 0) >= (outer_reuse if i in outer_ids else MAX_REUSE_PER_ITEM)
+            for i in free_ids
+        ):
             continue
         kept.append(combo)
         for i in free_ids:

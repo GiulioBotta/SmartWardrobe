@@ -43,6 +43,7 @@ from app.services.item_scorer import (
 )
 from app.services.outfit_filters import OutfitFilters, apply_filters, check_pinned_conflicts
 from app.services.outfit_language import outfit_language_instruction
+from app.services.outfit_layers import is_outerwear, layering_note, outerwear_pool, worn_types
 from app.services.outfit_validation import fit_and_recency, retry_note, validate_outfit_choice
 from app.services.suggestion_cache import pop_suggestion, push_suggestions
 from app.services.weather_service import (
@@ -908,14 +909,25 @@ class RecommendationService:
         mandatory_ids = set(include_items) if include_items else None
         item_type_map = {item.id: (item.type or "").lower() for item in candidates}
         if include_items:
-            requested = deduplicate_by_body_slot(
-                list(include_items), item_type_map, mandatory_item_ids=mandatory_ids
+            pinned_types = (
+                worn_types(list(include_items), item_type_map) if use_combos else item_type_map
             )
-            if not can_complete_outfit(requested, item_type_map):
+            requested = deduplicate_by_body_slot(
+                list(include_items), pinned_types, mandatory_item_ids=mandatory_ids
+            )
+            if not can_complete_outfit(requested, pinned_types):
                 raise ValueError(
                     "The selected items cannot make a complete outfit with the rest of your "
                     "wardrobe."
                 )
+
+        outer_pool: list[ClothingItem] = []
+        required_outer: set[UUID] = set()
+        if use_combos:
+            outer_pool = outerwear_pool(candidates, weather, preferences)
+            # A jacket the user pinned is the one to wear, whatever the weather suggests.
+            if not any(is_outerwear(i) for i in candidates if i.id in pinned_set):
+                required_outer = {i.id for i in outer_pool}
 
         # Check cache for pre-generated suggestions (used when count is 1)
         if use_cache and count == 1:
@@ -936,9 +948,21 @@ class RecommendationService:
                     logger.info("Cached suggestion uses items no longer available, skipping")
                     continue
 
-                item_ids = resolve_outfit_items(
-                    cached, number_map, item_type_map, mandatory_ids, drop_legwear
-                )
+                if use_combos:
+                    item_ids, reason = validate_outfit_choice(
+                        cached, number_map, item_type_map, set(include_items), required_outer
+                    )
+                    if item_ids is None:
+                        logger.info(f"Cached suggestion skipped: {reason}")
+                        continue
+                    if drop_legwear:
+                        item_ids = remove_legwear(item_ids, item_type_map, set(include_items))
+                    cached_types = worn_types(item_ids, item_type_map)
+                else:
+                    item_ids = resolve_outfit_items(
+                        cached, number_map, item_type_map, mandatory_ids, drop_legwear
+                    )
+                    cached_types = item_type_map
                 if not has_wearable_piece(item_ids, item_type_map) or missing_regions(
                     item_ids, item_type_map
                 ):
@@ -946,7 +970,7 @@ class RecommendationService:
                     continue
                 logger.info(f"Using cached suggestion for user {user.id}, occasion: {occasion}")
                 outfit = await self._save_outfit(
-                    cached, item_ids, item_type_map, user, weather, occasion, source, scheduled_date
+                    cached, item_ids, cached_types, user, weather, occasion, source, scheduled_date
                 )
                 return [outfit]
 
@@ -995,9 +1019,11 @@ class RecommendationService:
                 item_fit,
                 item_recency,
                 good_pairs,
-                need_outer=temperature_band(weather.temperature, preferences) == "cold"
-                or rain_likely(weather),
+                need_outer=bool(outer_pool),
                 top_n=settings.suggestion_top_combos or len(candidates) ** 2,
+                outer_pool=outer_pool,
+                cold=temperature_band(min(weather.temperature, weather.feels_like), preferences)
+                == "cold",
             )
             if settings.suggestion_top_combos and combos:
                 by_id = {item.id: item for item in candidates}
@@ -1014,8 +1040,9 @@ class RecommendationService:
         if use_combos and settings.suggestion_top_combos:
             number_of = {iid: num for num, iid in number_map.items()}
             combos_section = format_combos_section(combos, number_of)
+            jackets = [number_of[iid] for iid in required_outer if iid in number_of]
             mandatory_items_section = "\n\n".join(
-                s for s in (mandatory_items_section, combos_section) if s
+                s for s in (mandatory_items_section, combos_section, layering_note(jackets)) if s
             )
 
         worn_combinations = await self._get_recently_worn_outfit_combinations(user, days=7)
@@ -1115,10 +1142,18 @@ class RecommendationService:
                     drop_legwear,
                     combos,
                     count,
+                    required_outer,
                 )
                 outfits = [
                     await self._save_outfit(
-                        od, item_ids, item_type_map, user, weather, occasion, source, scheduled_date
+                        od,
+                        item_ids,
+                        worn_types(item_ids, item_type_map),
+                        user,
+                        weather,
+                        occasion,
+                        source,
+                        scheduled_date,
                     )
                     for od, item_ids in chosen
                 ]
@@ -1244,6 +1279,7 @@ class RecommendationService:
         drop_legwear: bool,
         combos: list[Combo],
         count: int,
+        required_outer: set[UUID] = frozenset(),
     ) -> tuple[list[tuple[dict, list[UUID]]], list[dict]]:
         """Up to `count` outfits: the model's valid choices, one retry, then scored combos.
 
@@ -1259,7 +1295,9 @@ class RecommendationService:
                 reasons.append("the answer was not valid JSON")
                 return
             for od in outfit_list:
-                item_ids, reason = validate_outfit_choice(od, number_map, item_type_map, pinned_ids)
+                item_ids, reason = validate_outfit_choice(
+                    od, number_map, item_type_map, pinned_ids, required_outer
+                )
                 if item_ids is None:
                     reasons.append(reason)
                     continue

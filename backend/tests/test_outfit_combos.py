@@ -283,7 +283,9 @@ class TestValidateOutfitChoice:
 
 @pytest.mark.asyncio
 class TestStrictPipeline:
-    async def _run(self, db_session, user, answers, kinds, include=(), filters=None, count=3):
+    async def _run(
+        self, db_session, user, answers, kinds, include=(), filters=None, count=3, temp=20
+    ):
         items = [
             ClothingItem(
                 user_id=user.id,
@@ -325,7 +327,7 @@ class TestStrictPipeline:
             outfits = await service.generate_recommendations(
                 user=user,
                 occasion="casual",
-                weather_override=_weather(),
+                weather_override=_weather(temp),
                 include_items=[items[n - 1].id for n in include],
                 time_of_day=TimeOfDay.afternoon,
                 count=count,
@@ -415,6 +417,21 @@ class TestStrictPipeline:
         answer = {"outfits": [{"items": [1, 2, 3], "headline": "AI 1"}]}
         await self._run(db_session, test_user, [answer], kinds, count=1)
         assert "PRE-SCORED COMBINATIONS" in self.ai.generate_text.await_args.args[0]
+
+    async def test_a_cold_day_gets_a_jacket_over_the_layers(self, db_session, test_user):
+        kinds = ("shirt", "sweater", "hoodie", "jeans", "boots", "coat")
+        no_coat = {"outfits": [{"items": [1, 3, 4, 5], "headline": "Hoodie as jacket"}]}
+        layered = {"outfits": [{"items": [6, 2, 1, 4, 5], "headline": "Layers"}]}
+        items, outfits = await self._run(
+            db_session, test_user, [no_coat, layered], kinds, count=1, temp=3
+        )
+        first, retry = [c.args[0] for c in self.ai.generate_text.await_args_list]
+        assert "every outfit MUST include one of [6]" in first
+        assert "no suitable jacket" in retry
+        assert outfits[0].reasoning == "Layers"
+        pieces = sorted(outfits[0].items, key=lambda oi: oi.position)
+        worn = [oi.item_id for oi in pieces]
+        assert worn[:3] == [items[0].id, items[1].id, items[5].id]
 
 
 class TestUpstreamPathUntouched:
