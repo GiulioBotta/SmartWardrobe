@@ -3,6 +3,7 @@
 import os
 from datetime import datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -25,9 +26,15 @@ class _Provider:
 
     def __init__(self):
         self.calls = 0
+        self.down = False
+        # Width of a photo it always fails on.
+        self.chokes_on = None
 
     def remove(self, image: Image.Image) -> Image.Image:
         self.calls += 1
+        if self.down or image.width == self.chokes_on:
+            # What a failed model download raises; an OSError, like an unreadable photo.
+            raise ConnectionError("provider unreachable")
         mask = image.convert("L").point(lambda v: 0 if v > 240 else 255)
         out = image.convert("RGBA")
         out.putalpha(mask)
@@ -166,6 +173,37 @@ class TestCutoutJob:
         await run(ctx=ctx, limit=1)
         await run(ctx=ctx, limit=1)
         assert await db_session.get(ItemCutout, broken.id) is None
+        assert (await db_session.get(ItemCutout, good.id)).path
+
+    async def test_an_outage_of_the_provider_is_tried_again(
+        self, db_session, test_user, storage, run, provider, monkeypatch
+    ):
+        items = [await _item(db_session, test_user, storage) for _ in range(3)]
+        clock = [1000.0]
+        # The module's own name for it: the event loop needs the real clock.
+        monkeypatch.setattr(cutout_jobs, "time", SimpleNamespace(monotonic=lambda: clock[0]))
+        ctx: dict = {}
+        provider.down = True
+        await run(ctx=ctx)
+        assert provider.calls == 1, "the others would fail in the same way"
+
+        provider.down = False
+        await run(ctx=ctx)
+        clock[0] += cutout_jobs.RETRY_AFTER_SECONDS + 1
+        await run(ctx=ctx)
+        for item in items:
+            assert (await db_session.get(ItemCutout, item.id)).path
+
+    async def test_a_photo_the_provider_fails_on_does_not_block_the_others(
+        self, db_session, test_user, storage, run, provider
+    ):
+        good = await _item(db_session, test_user, storage)
+        bad = await _item(db_session, test_user, storage, size=(500, 800))
+        provider.chokes_on = 500
+        ctx: dict = {}
+        await run(ctx=ctx, limit=1)
+        await run(ctx=ctx, limit=1)
+        assert await db_session.get(ItemCutout, bad.id) is None
         assert (await db_session.get(ItemCutout, good.id)).path
 
     async def test_an_empty_cutout_is_remembered(

@@ -18,8 +18,13 @@ if [ "${2:-}" != --yes ]; then
   read -r -p "Sostituisco tutti i dati del server. Scrivi 'ripristina' per continuare: " answer
   [ "$answer" = ripristina ] || die "annullato"
 fi
-if [ "$(db 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "select to_regclass(\$\$users\$\$) is not null"')" = t ]; then
-  echo "Dati attuali salvati in $("$ROOT/deploy/backup.sh" "$ROOT/backups/before-restore")"
+# Assigned first: inside another command a failure would go unnoticed, and what follows deletes the data.
+has_data=$(db 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "select to_regclass(\$\$users\$\$) is not null"') ||
+  die "non riesco a leggere il database attuale: non ho toccato nulla"
+if [ "$has_data" = t ]; then
+  saved=$("$ROOT/deploy/backup.sh" "$ROOT/backups/before-restore") ||
+    die "copia dei dati attuali non riuscita: non ho toccato nulla"
+  echo "Dati attuali salvati in $saved"
 fi
 
 dc stop nginx frontend worker image-worker

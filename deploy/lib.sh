@@ -29,3 +29,14 @@ wait_healthy() {
   done
   die "il backend non risponde: guarda deploy/dc logs backend"
 }
+
+# The same way in as a phone, as far as this machine goes: through nginx, signed in as the owner.
+wait_reachable() {
+  for _ in $(seq 1 60); do
+    if dc exec -T nginx sh -c 'for path in api/v1/health login; do
+        curl -fs -o /dev/null -H "Tailscale-User-Login: $WARDROBE_OWNER" "http://127.0.0.1/$path" || exit 1
+      done' </dev/null >/dev/null 2>&1; then return 0; fi
+    sleep 2
+  done
+  die "l'app non risponde attraverso nginx: guarda deploy/dc logs nginx frontend"
+}

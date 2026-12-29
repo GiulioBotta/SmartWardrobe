@@ -23,6 +23,8 @@ export function suggestionError(error: unknown): string | null {
   return getErrorMessage(error, '') || null;
 }
 
+const isTooFew = (error: unknown) => error instanceof ApiError && error.status === 400;
+
 export function useTodayProposal({
   day,
   occasion,
@@ -56,9 +58,10 @@ export function useTodayProposal({
       return outfits;
     },
     enabled: none,
-    // A request costs quota: once per day, and again only from the retry button.
+    // A request costs quota: once per day, and again only from the retry button. With too few
+    // clothes the server refuses before asking the AI, and some may have been added since.
     retry: false,
-    retryOnMount: false,
+    retryOnMount: (query) => isTooFew(query.state.error),
     staleTime: Infinity,
     gcTime: Infinity,
     refetchOnMount: false,
@@ -81,15 +84,23 @@ export function useTodayProposal({
     phase = 'loading';
   } else if (none && suggestion.isError) {
     error = suggestion.error;
-    phase = error instanceof ApiError && error.status === 400 ? 'tooFew' : 'failed';
+    phase = isTooFew(error) ? 'tooFew' : 'failed';
   } else if (none && suggestion.isPending) {
     phase = 'loading';
   } else {
     phase = proposals.length > 0 ? 'ready' : 'answered';
   }
 
+  // For when something else is worn. Called before that is saved: joins the request that is still
+  // preparing proposals, which would otherwise arrive later and stay open.
+  const toSetAside = async (): Promise<Outfit[]> => {
+    if (queryClient.isFetching({ queryKey: queryKeys.todayProposals(day) }) === 0) return proposals;
+    return (await suggestion.refetch({ cancelRefetch: false })).data ?? [];
+  };
+
   return {
     outfit: phase === 'ready' ? proposals[0] : null,
+    toSetAside,
     open: proposals,
     phase,
     message: error ? suggestionError(error) : null,

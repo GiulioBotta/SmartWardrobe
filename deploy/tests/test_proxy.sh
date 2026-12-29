@@ -11,7 +11,7 @@ owner="owner@example.com"
 secret="test-secret-0123456789-0123456789-ab"
 work=$(mktemp -d)
 cleanup() {
-  docker rm -f "$id-nginx" "$id-echo" >/dev/null 2>&1 || true
+  docker rm -f "$id-nginx" "$id-echo" "$id-other" >/dev/null 2>&1 || true
   docker network rm "$id" >/dev/null 2>&1 || true
   rm -rf "$work"
 }
@@ -34,9 +34,12 @@ class Echo(BaseHTTPRequestHandler):
 HTTPServer(("", 3000), Echo).serve_forever()
 PY
 
+start_echo() {
+  docker run -d --name "$id-echo" --network "$id" --network-alias frontend --network-alias backend \
+    -v "$work/echo.py:/echo.py:ro" python:3.11-alpine python /echo.py >/dev/null
+}
 docker network create "$id" >/dev/null
-docker run -d --name "$id-echo" --network "$id" --network-alias frontend --network-alias backend \
-  -v "$work/echo.py:/echo.py:ro" python:3.11-alpine python /echo.py >/dev/null
+start_echo
 docker run -d --name "$id-nginx" --network "$id" -p 127.0.0.1::80 \
   -e BACKEND_HOST=backend -e BACKEND_INTERNAL_PORT=3000 -e NGINX_AI_TIMEOUT=600 -e NGINX_CLIENT_MAX_BODY_SIZE=60M \
   -e WARDROBE_OWNER="$owner" -e WARDROBE_OWNER_NAME="Test Owner" -e FORWARD_AUTH_SECRET="$secret" \
@@ -71,6 +74,24 @@ for path in / /api/auth/session /api/v1/items /api/v1/outfits/suggest-options; d
   check "$path scheme" https "$(values x-forwarded-proto)"
   check "$path client address kept" 100.64.0.9 "$(values x-forwarded-for | cut -d, -f1)"
 done
+
+# What update.sh waits for at the end, against this nginx. Each call tries up to three times.
+reachable() {
+  if (
+    source deploy/lib.sh
+    dc() { shift 3; docker exec "$id-nginx" "$@"; }
+    seq() { echo 1 2 3; }
+    wait_reachable
+  ) >/dev/null 2>&1; then echo yes; else echo no; fi
+}
+check "the app is reachable through nginx" yes "$(reachable)"
+# An update gives the containers new addresses. Another one takes the old address here, so it is not reused.
+docker rm -f "$id-echo" >/dev/null
+docker run -d --name "$id-other" --network "$id" python:3.11-alpine sleep 300 >/dev/null
+start_echo
+check "a moved app is noticed" no "$(reachable)"
+docker restart -t 1 "$id-nginx" >/dev/null
+check "and found again once nginx restarts" yes "$(reachable)"
 
 [ "$failures" -eq 0 ] || { echo "$failures failed"; exit 1; }
 echo "all passed"

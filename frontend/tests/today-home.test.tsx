@@ -163,6 +163,64 @@ describe('Oggi', () => {
     expect(screen.getByRole('link', { name: 'wardrobe' })).toHaveAttribute('href', '/dashboard/wardrobe')
   })
 
+  it('looks again after clothes were added', async () => {
+    server.suggest = () => Promise.reject(new ApiError('Not enough items', 400, null))
+    open()
+    await title('tooFewTitle')
+    cleanup()
+    server.suggest = () => Promise.resolve([look('a')])
+    open()
+    await title('Look a')
+    expect(posts()).toBe(2)
+  })
+
+  it('sets the proposals aside when a past look is worn instead', async () => {
+    server.today = [look('a'), look('b'), look('old', { status: 'skipped' })]
+    server.recent = [worn('past', daysBack(3))]
+    open()
+    await title('Look a')
+    fireEvent.click(button('repeat'))
+    fireEvent.click(within(await screen.findByTestId('repeat-outfit')).getByRole('button'))
+    await waitFor(() => expect(server.calls).toContain('POST /outfits/studio'))
+    await waitFor(() => expect(server.calls).toContain('POST /outfits/b/skip'))
+    expect(server.calls).toContain('POST /outfits/a/skip')
+    expect(server.calls).not.toContain('POST /outfits/old/skip')
+    expect(server.calls).not.toContain('POST /outfits/past/skip')
+  })
+
+  it('sets aside the proposals that arrive after something else was worn', async () => {
+    let finish = (_: unknown) => {}
+    server.suggest = () => new Promise((resolve) => (finish = resolve))
+    server.recent = [worn('past', daysBack(3))]
+    open()
+    await title('preparing')
+    await waitFor(() => expect(posts()).toBe(1))
+    fireEvent.click(button('repeat'))
+    fireEvent.click(within(await screen.findByTestId('repeat-outfit')).getByRole('button'))
+    await waitFor(() => expect(server.calls).toContain('POST /outfits/studio'))
+    await act(async () => finish([look('a'), look('b')]))
+    await waitFor(() => expect(server.calls).toContain('POST /outfits/b/skip'))
+    expect(server.calls).toContain('POST /outfits/a/skip')
+    expect(posts()).toBe(1)
+  })
+
+  it('never sets aside the outfit already worn when another one is added', async () => {
+    server.today = [look('a'), look('b')]
+    server.recent = [worn('past', daysBack(3))]
+    open()
+    await title('Look a')
+    // Worn now, while the cached proposals still say it is open.
+    server.recent = [worn('a', TODAY), worn('past', daysBack(3))]
+    fireEvent.click(button('repeat'))
+    fireEvent.click(button('wear'))
+    await title('loggedTitle')
+    server.calls = []
+    fireEvent.click(within(await screen.findByTestId('repeat-outfit')).getByRole('button'))
+    await waitFor(() => expect(server.calls).toContain('POST /outfits/studio'))
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)))
+    expect(server.calls.filter((c) => c.endsWith('/skip'))).toEqual([])
+  })
+
   it('shows what is worn today and asks for nothing', async () => {
     server.recent = [worn('w', TODAY)]
     open()

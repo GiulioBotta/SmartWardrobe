@@ -121,7 +121,15 @@ export default function TodayHome() {
   };
 
   const log = useMutation({
-    mutationFn: (args: { itemIds: string[]; occasion: string }) => logWornToday(args.itemIds, args.occasion, today),
+    mutationFn: async (args: { itemIds: string[]; occasion: string }) => {
+      // With an outfit already worn today the others were set aside then.
+      const others = isWorn ? null : proposal.toSetAside();
+      await logWornToday(args.itemIds, args.occasion, today);
+      // Not waited for: proposals still being prepared can take a while.
+      void others
+        ?.then((open) => Promise.allSettled(open.map((o) => skipSuggestion(o.id))))
+        .then(() => invalidateOutfitCaches(queryClient));
+    },
     onSuccess: () => {
       toast.success(tLog('wornLogged'));
       setSelected(new Set());

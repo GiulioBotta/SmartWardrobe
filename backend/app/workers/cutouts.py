@@ -25,6 +25,8 @@ from app.workers.db import get_db_session
 logger = logging.getLogger(__name__)
 
 BATCH_SIZE = 8
+# An item that failed stands aside for this long, so it does not come first in every run.
+RETRY_AFTER_SECONDS = 3600
 CUTOUT_FILE = re.compile(r"_cut[0-9a-f]{8}\.webp$")
 # A file is written before its row, so a new one without a row is not an orphan yet.
 ORPHAN_AFTER_SECONDS = 3600
@@ -52,10 +54,14 @@ async def _pending(
     return [(item, cutout) for item, cutout in (await db.execute(query)).all()]
 
 
-def _cut_file(root: Path, image_path: str) -> str | None:
-    """Writes the cutout next to its photo, under a new name so no cached copy is shown."""
+def _read_photo(root: Path, image_path: str) -> Image.Image:
     with Image.open(root / image_path) as image:
-        cutout = make_cutout(image)
+        return image.convert("RGB")
+
+
+def _cut_file(root: Path, image_path: str, photo: Image.Image) -> str | None:
+    """Writes the cutout next to its photo, under a new name so no cached copy is shown."""
+    cutout = make_cutout(photo)
     if cutout is None:
         return None
     path = f"{image_path.rsplit('.', 1)[0]}_cut{uuid4().hex[:8]}.webp"
@@ -68,26 +74,33 @@ async def cut_pending_items_job(ctx: dict, limit: int = BATCH_SIZE) -> dict:
     if not settings.garment_cutouts_enabled:
         return {"status": "disabled"}
     root = Path(settings.storage_path)
-    # Photos that cannot be read wait for the next restart instead of being tried every run
-    # ahead of everything else.
-    failed: set[UUID] = ctx.setdefault("cutout_failed", set())
+    now = time.monotonic()
+    retry_at: dict[UUID, float] = ctx.setdefault("cutout_retry_at", {})
+    waiting = {item_id for item_id, at in retry_at.items() if at > now}
     made = 0
     db = get_db_session(ctx)
     try:
         # Before the query, so a photo changed while this runs is looked at again next time.
         checked_at = datetime.now(UTC)
-        for item, cutout in await _pending(db, limit, failed):
+        for item, cutout in await _pending(db, limit, waiting):
             try:
                 source = photo_signature(root, item.image_path)
                 if cutout and cutout.source == source:
                     cutout.checked_at = checked_at
                     await db.commit()
                     continue
-                path = await asyncio.to_thread(_cut_file, root, item.image_path)
+                photo = await asyncio.to_thread(_read_photo, root, item.image_path)
             except Exception as e:
-                logger.warning(f"Cannot cut out item {item.id}: {e}")
-                failed.add(item.id)
+                logger.warning(f"Cannot read the photo of item {item.id}: {e}")
+                retry_at[item.id] = now + RETRY_AFTER_SECONDS
                 continue
+            try:
+                path = await asyncio.to_thread(_cut_file, root, item.image_path, photo)
+            except Exception as e:
+                # The provider or the disk: the other items would most likely fail as well.
+                logger.warning(f"Cannot cut out item {item.id}, stopping this run: {e}")
+                retry_at[item.id] = now + RETRY_AFTER_SECONDS
+                break
             replaced = cutout.path if cutout else None
             if cutout is None:
                 cutout = ItemCutout(item_id=item.id)
