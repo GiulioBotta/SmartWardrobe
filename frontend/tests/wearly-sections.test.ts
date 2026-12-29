@@ -15,6 +15,7 @@ describe('legacyRedirect', () => {
     expect(legacyRedirect('/dashboard/history')).toBe('/dashboard/outfits?tab=history')
     expect(legacyRedirect('/dashboard/notifications')).toBe('/dashboard/settings#notifications')
     expect(legacyRedirect('/dashboard/today')).toBe('/dashboard')
+    expect(legacyRedirect('/dashboard/more')).toBe('/dashboard')
   })
 
   it('sends hidden pages home while they are hidden', () => {

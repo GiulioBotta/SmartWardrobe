@@ -22,6 +22,7 @@ from app.services.pairing_service import (
 )
 from app.services.studio_service import ItemOwnershipError
 from app.utils.auth import get_current_user
+from app.utils.highlights import read_highlights
 from app.utils.rate_limit import rate_limit_by_user
 from app.utils.signed_urls import sign_image_url, sign_optional
 
@@ -170,13 +171,6 @@ def pairing_to_response(outfit: Outfit) -> PairingResponse:
             worn_at=outfit.feedback.worn_at,
         )
 
-    # Extract highlights from ai_raw_response
-    highlights = None
-    if outfit.ai_raw_response and isinstance(outfit.ai_raw_response, dict):
-        raw_highlights = outfit.ai_raw_response.get("highlights")
-        if raw_highlights and isinstance(raw_highlights, list):
-            highlights = raw_highlights
-
     family_ratings_list = None
     family_rating_average = None
     family_rating_count = None
@@ -211,7 +205,7 @@ def pairing_to_response(outfit: Outfit) -> PairingResponse:
         formality=outfit.formality,
         palette=outfit.palette,
         notes=outfit.notes,
-        highlights=highlights,
+        highlights=read_highlights(outfit.ai_raw_response),
         source_item=source_item_response,
         items=items,
         feedback=feedback_summary,

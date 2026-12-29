@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Route } from '@playwright/test';
+import { expect, test, type Page, type Route } from '../fixtures';
 
 // The batch upload inbox: upload, review (edit, resolve a possible duplicate), confirm.
 // Login and the page are real; /upload-batches is answered here by a small stateful fake, so
@@ -179,15 +179,16 @@ test('uploads photos, resolves a possible duplicate and confirms every garment',
   expect(inbox.photos).toBe(3);
   expect(inbox.requests.map((r) => r.url)).toContain(`POST /${BATCH}/seal`);
 
-  // The shirt: give it a brand.
+  // The shirt: give it a brand and a second colour.
   await cards.nth(0).getByRole('button', { name: 'Modifica' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Marca').fill('Uniqlo');
+  await dialog.getByRole('button', { name: 'Crema' }).click();
   await dialog.getByRole('button', { name: 'Salva' }).click();
   await expect(cards.nth(0)).toContainText('Uniqlo');
   expect(inbox.requests.find((r) => r.url.startsWith('PATCH'))?.body).toEqual({
     group_ids: ['g-shirt'],
-    changes: { brand: 'Uniqlo' },
+    changes: { brand: 'Uniqlo', primary_color: 'white', colors: ['white', 'cream'] },
   });
 
   // The jeans look like an item already in the wardrobe; the user says they are new.

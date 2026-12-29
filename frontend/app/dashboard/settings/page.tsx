@@ -544,7 +544,7 @@ export default function SettingsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-serif text-3xl tracking-tight">{t('title')}</h1>
+          <h1 className="font-display text-3xl">{t('title')}</h1>
           <p className="text-sm text-muted-foreground">
             {t('subtitle')}
           </p>

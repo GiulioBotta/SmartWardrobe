@@ -259,7 +259,7 @@ function ItemCard({
       <CardContent className="px-1 pb-2 pt-2">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
-            <p className="font-serif text-[0.95rem] leading-snug line-clamp-2 break-words">
+            <p className="font-display text-[0.95rem] leading-snug line-clamp-2 break-words">
               {item.name || typeLabel(item.type)}
             </p>
             <p className="label-caps truncate">
@@ -715,7 +715,7 @@ export default function WardrobePage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <div className="flex items-center justify-between sm:justify-start gap-3">
-            <h1 className="font-serif text-3xl tracking-tight">{t('title')}</h1>
+            <h1 className="font-display text-3xl">{t('title')}</h1>
             <Button onClick={() => setAddDialogOpen(true)} className="sm:hidden" size="sm">
               <Plus className="h-4 w-4" />
             </Button>

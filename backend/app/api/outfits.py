@@ -48,6 +48,7 @@ from app.services.studio_service import (
 from app.services.suggestion_cache import clear_suggestions
 from app.services.weather_service import WeatherData
 from app.utils.auth import get_current_user
+from app.utils.highlights import read_highlights
 from app.utils.rate_limit import rate_limit_by_user
 from app.utils.scales import RATING_MAX, RATING_MIN
 from app.utils.signed_urls import sign_optional
@@ -350,12 +351,6 @@ def outfit_to_response(
             wore_instead_items=wore_instead,
         )
 
-    highlights = None
-    if outfit.ai_raw_response and isinstance(outfit.ai_raw_response, dict):
-        raw_highlights = outfit.ai_raw_response.get("highlights")
-        if raw_highlights and isinstance(raw_highlights, list):
-            highlights = raw_highlights
-
     family_ratings_list = None
     family_rating_average = None
     family_rating_count = None
@@ -393,7 +388,7 @@ def outfit_to_response(
         formality=outfit.formality,
         palette=outfit.palette,
         notes=outfit.notes,
-        highlights=highlights,
+        highlights=read_highlights(outfit.ai_raw_response),
         weather=outfit.weather_data,
         items=items,
         feedback=feedback_summary,

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Gelasio, Inter } from 'next/font/google';
+import { Bricolage_Grotesque } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
 import './globals.css';
@@ -9,13 +9,14 @@ import { APP_DESCRIPTION, APP_NAME } from '@/lib/brand';
 
 export const dynamic = 'force-dynamic';
 
-const inter = Inter({ subsets: ['latin', 'latin-ext'], variable: '--font-inter', display: 'swap' });
-// Wearly titles (font-serif).
-const gelasio = Gelasio({ subsets: ['latin', 'latin-ext'], variable: '--font-serif', display: 'swap' });
+// Fork: one family for titles and text ("Il colore di oggi").
+const bricolage = Bricolage_Grotesque({ subsets: ['latin', 'latin-ext'], variable: '--font-sans', display: 'swap' });
 
 export const metadata: Metadata = {
   title: APP_NAME,
   description: APP_DESCRIPTION,
+  // Fork: opened from the iPhone's home screen, no Safari bars (see manifest.ts).
+  appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: 'default' },
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
@@ -35,6 +36,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  // Fork: the page reaches the screen's edges; --safe-bottom keeps the controls off the home indicator.
+  viewportFit: 'cover',
 };
 
 export default async function RootLayout({
@@ -47,7 +50,7 @@ export default async function RootLayout({
 
   return (
     <html lang={locale} dir={LOCALE_METADATA[locale as SupportedLocale]?.dir ?? 'ltr'} suppressHydrationWarning>
-      <body className={`${inter.variable} ${gelasio.variable} font-sans`}>
+      <body className={`${bricolage.variable} font-sans`}>
         <NextIntlClientProvider messages={messages} locale={locale}>
           <Providers>{children}</Providers>
         </NextIntlClientProvider>

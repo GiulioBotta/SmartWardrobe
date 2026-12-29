@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# docker compose for the private server: deploy/dc ps, deploy/dc logs -f backend, ...
+source "$(dirname "$0")/lib.sh"
+dc "$@"

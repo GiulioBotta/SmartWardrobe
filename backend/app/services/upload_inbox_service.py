@@ -160,6 +160,18 @@ async def _create_item(db: AsyncSession, user_id: UUID, members: list[UploadPhot
     return item.id
 
 
+def _recolored(tags: dict | None, values: dict) -> dict:
+    """The colour list after a new main colour: it takes the old one's place, the rest stay.
+
+    Without this the old main colour would stay in the list and count when outfits are matched.
+    """
+    colors = (tags or {}).get("colors")
+    if not values.get("primary_color") or "colors" in values or not colors:
+        return {}
+    others = [c for c in colors if c != tags.get("primary_color")]
+    return {"colors": list(dict.fromkeys([values["primary_color"], *others]))}
+
+
 async def update_groups(
     db: AsyncSession, batch: UploadBatch, group_ids: list[UUID], changes: GroupChanges
 ) -> None:
@@ -168,7 +180,7 @@ async def update_groups(
         return
     for members in (await active_groups(db, batch, group_ids)).values():
         primary = _primary(members)
-        primary.tags = {**(primary.tags or {}), **values}
+        primary.tags = {**(primary.tags or {}), **values, **_recolored(primary.tags, values)}
         # Typing the garment in by hand is how a failed analysis is rescued.
         if primary.status == PhotoStatus.error and primary.tags.get("type") not in (
             None,

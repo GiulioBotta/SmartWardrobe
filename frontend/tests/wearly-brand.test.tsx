@@ -4,8 +4,7 @@ import { LogoMark } from '@/components/brand/logo-mark'
 import { APP_NAME } from '@/lib/brand'
 
 vi.mock('next/font/google', () => ({
-  Inter: () => ({ variable: 'inter' }),
-  Gelasio: () => ({ variable: 'gelasio' }),
+  Bricolage_Grotesque: () => ({ variable: 'bricolage' }),
 }))
 
 describe('Wearly brand', () => {

@@ -1,0 +1,30 @@
+# Fork: the private server, on top of docker-compose.prod.yml. Use it through deploy/dc.
+# Images are built from this checkout, and Tailscale Serve is the only way in (deploy/README.md).
+
+services:
+  backend:
+    image: smartwardrobe-backend:server
+    build: ./backend
+
+  # Same image as the backend, which builds it.
+  worker:
+    image: smartwardrobe-backend:server
+    pull_policy: never
+
+  image-worker:
+    image: smartwardrobe-backend:server
+    pull_policy: never
+
+  frontend:
+    image: smartwardrobe-frontend:server
+    build: ./frontend
+
+  nginx:
+    # The image's own entrypoint fills in the template.
+    command: ["nginx", "-g", "daemon off;"]
+    environment:
+      WARDROBE_OWNER: ${WARDROBE_OWNER:?Set WARDROBE_OWNER in .env}
+      WARDROBE_OWNER_NAME: ${WARDROBE_OWNER_NAME:?Set WARDROBE_OWNER_NAME in .env}
+      FORWARD_AUTH_SECRET: ${FORWARD_AUTH_SECRET:?Set FORWARD_AUTH_SECRET in .env}
+    volumes:
+      - ./deploy/nginx:/etc/nginx/templates:ro

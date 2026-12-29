@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Route } from '@playwright/test';
+import { expect, test, type Page, type Route } from '../fixtures';
 
 // The grouped wardrobe: groups in the user's order, folding a group, and the Organize dialog.
 // Login and the items are real (read only); /wardrobe-sections is answered here, so the test

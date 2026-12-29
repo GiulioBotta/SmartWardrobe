@@ -12,7 +12,7 @@ export default async function Home() {
         <div className="flex justify-center mb-6">
           <LogoMark size={80} />
         </div>
-        <h1 className="font-serif text-4xl tracking-tight mb-4">
+        <h1 className="font-display text-4xl mb-4">
           {APP_NAME}
         </h1>
         <p className="text-muted-foreground mb-8">

@@ -90,7 +90,7 @@ export function GroupedWardrobe({ groups, renderItem }: GroupedWardrobeProps) {
                 {group.kind === 'collection' && (
                   <Bookmark className="h-4 w-4 shrink-0 text-brand" aria-label={t('collectionBadge')} />
                 )}
-                <span className="font-serif text-xl leading-tight min-w-0 flex-1 break-words">{name}</span>
+                <span className="font-display text-xl leading-tight min-w-0 flex-1 break-words">{name}</span>
                 <span className="label-caps shrink-0">{t('itemCount', { count: group.items.length })}</span>
                 <ChevronDown
                   className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? '' : '-rotate-90'}`}

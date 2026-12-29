@@ -150,7 +150,7 @@ export function HistoryView() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-serif text-3xl tracking-tight">{t('title')}</h1>
+          <h1 className="font-display text-3xl">{t('title')}</h1>
           <p className="text-muted-foreground">
             {t('subtitle')}
           </p>

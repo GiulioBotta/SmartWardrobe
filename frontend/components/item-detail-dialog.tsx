@@ -62,8 +62,12 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { toast } from 'sonner';
 import { useUpdateItem, useDeleteItem, useReanalyzeItem, useRotateImage, useRemoveBackground, useRestoreOriginal, useReplaceItemImage, useLogWear, useLogWash, useWashHistory, useItemWearStats, useItemWearHistory, useAddItemImage, useDeleteItemImage, useSetPrimaryImage } from '@/lib/hooks/use-items';
 import { CLOTHING_SUBTYPES, Item, ItemTags } from '@/lib/types';
+import { CutoutToggle } from '@/components/wardrobe/cutout-toggle';
+import { ColorDots } from '@/components/wardrobe/color-dots';
 import { ItemTagSelects } from '@/components/wardrobe/item-tag-selects';
+import { OtherColorsPicker } from '@/components/wardrobe/other-colors-picker';
 import { ItemCollectionsRow } from '@/components/wardrobe/item-collections-row';
+import { colorChanges, colorList, otherColors } from '@/lib/garment-colors';
 import { editableTagsFrom, tagChanges, type EditableTags } from '@/lib/garment-tags';
 import {
   useClothingTypes,
@@ -101,6 +105,7 @@ interface EditForm {
   subtype: string;
   brand: string;
   primary_color: string;
+  other_colors: string[];
   notes: string;
   favorite: boolean;
   wash_interval: number | undefined;
@@ -116,6 +121,7 @@ function editFormFromItem(item: Item): EditForm {
     subtype: item.subtype || (item.type === 'unknown' && item.ai_unrecognized_type) || '',
     brand: item.brand || '',
     primary_color: item.primary_color || '',
+    other_colors: otherColors(item.primary_color, item.colors),
     notes: item.notes || '',
     favorite: item.favorite,
     wash_interval: item.wash_interval ?? undefined,
@@ -151,6 +157,7 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
     subtype: '',
     brand: '',
     primary_color: '',
+    other_colors: [],
     notes: '',
     favorite: false,
     wash_interval: undefined,
@@ -189,6 +196,10 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
   if (!item) return null;
 
   const handleSave = async () => {
+    const changedTags = {
+      ...tagChanges(item.tags, editForm.tags),
+      ...colorChanges(item, editForm.primary_color, editForm.other_colors),
+    };
     try {
       await updateItem.mutateAsync({
         id: item.id,
@@ -203,7 +214,7 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
           favorite: editForm.favorite,
           wash_interval: editForm.wash_interval,
           // Partial on purpose: the backend merges tags, and null clears a key.
-          tags: tagChanges(item.tags, editForm.tags) as ItemTags | undefined,
+          tags: Object.keys(changedTags).length ? (changedTags as ItemTags) : undefined,
         },
       });
       setIsEditing(false);
@@ -320,7 +331,6 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
 
   // Use signed URL from backend for better quality in detail view
   const imageUrl = item.image_url || item.image_path;
-  const colorInfo = clothingColors.find((c) => c.value === item.primary_color);
   const typeInfo = clothingTypes.find((type) => type.value === item.type);
   const unrecognizedType = item.type === 'unknown' ? item.ai_unrecognized_type : null;
   const subtypeSuggestions = CLOTHING_SUBTYPES[editForm.type] ?? [];
@@ -340,7 +350,7 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
                 and the actions sit on the row below. Sharing one row with nine icons
                 left only a few truncated characters of the name visible. */}
             <div className="flex items-start gap-2">
-              <DialogTitle className="font-serif text-2xl font-normal min-w-0 flex-1 line-clamp-2 break-words text-left">
+              <DialogTitle className="font-display text-2xl min-w-0 flex-1 line-clamp-2 break-words text-left">
                 {item.name || (typeInfo ? typeInfo.label : item.type)}
               </DialogTitle>
               <Button
@@ -564,6 +574,8 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
                   </div>
                 )}
               </div>
+              {/* Fork: the picture outfits use (GARMENT_CUTOUTS_ENABLED). */}
+              <CutoutToggle itemId={item.id} />
               {/* Thumbnail strip */}
               {(item.additional_images?.length > 0 || isEditing) && (
                 <div className="flex gap-1.5 overflow-x-auto">
@@ -724,6 +736,11 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
                       />
                     </div>
                   </div>
+                  <OtherColorsPicker
+                    primary={editForm.primary_color}
+                    value={editForm.other_colors}
+                    onChange={(other_colors) => setEditForm({ ...editForm, other_colors })}
+                  />
                   <ItemTagSelects
                     value={editForm.tags}
                     onChange={(tags) => setEditForm({ ...editForm, tags })}
@@ -794,14 +811,10 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
                         <span>{item.brand}</span>
                       </div>
                     )}
-                    {colorInfo && (
+                    {colorList(item.primary_color, item.colors ?? []).length > 0 && (
                       <div className="flex items-center gap-2 text-sm">
-                        <Palette className="h-4 w-4 text-muted-foreground" />
-                        <div
-                          className="w-4 h-4 rounded-full border"
-                          style={{ backgroundColor: colorInfo.hex }}
-                        />
-                        <span>{colorInfo.name}</span>
+                        <Palette className="h-4 w-4 shrink-0 text-muted-foreground" />
+                        <ColorDots primary={item.primary_color} colors={item.colors} />
                       </div>
                     )}
                     {item.wear_count > 0 && (

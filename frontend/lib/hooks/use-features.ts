@@ -17,6 +17,8 @@ interface Features {
   batch_upload?: boolean;
   // Fork: wardrobe grouped by category, with collections (WARDROBE_SECTIONS_ENABLED).
   wardrobe_sections?: boolean;
+  // Fork: garments without their background (GARMENT_CUTOUTS_ENABLED).
+  garment_cutouts?: boolean;
 }
 
 // An upload waits on this request before its first chunk, so a server that never answers

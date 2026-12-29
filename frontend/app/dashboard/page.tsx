@@ -1,29 +1,35 @@
 'use client';
 
-// Fork: Wearly's home, "Oggi". Replaces the upstream dashboard: what are you wearing today (a
-// suggestion, pieces picked by hand, a recent look again, or the daily notification's proposal),
-// what you wore lately, and photos waiting for review. The upstream cards it dropped live on in
+// Fork: Wearly's home, "Oggi". Replaces the upstream dashboard: an outfit to wear today, on a colour
+// taken from its clothes; the colours of the last seven days; pieces picked by hand or a recent
+// look again; and photos waiting for review. The upstream cards it dropped live on in
 // components/legacy (Settings › Notifiche and Analisi).
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CalendarCheck, Loader2, Repeat, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { OccasionChips } from '@/components/shared/occasion-chips';
+import { useOutfitWords } from '@/components/swipe/outfit-face';
 import { InboxReminder } from '@/components/today/inbox-reminder';
+import { OutfitComposition } from '@/components/outfits/outfit-composition';
 import { ItemPickerGrid } from '@/components/today/item-picker-grid';
 import { OutfitStrip } from '@/components/today/outfit-strip';
-import { TodayBox } from '@/components/today/today-box';
-import { TodayHeading } from '@/components/today/today-heading';
+import { TodayStage } from '@/components/today/today-stage';
+import { WeekStrip } from '@/components/today/week-strip';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getErrorMessage } from '@/lib/api';
 import { invalidateEveryItemWearCache, invalidateOutfitCaches } from '@/lib/hooks/cache-invalidation';
+import { useField } from '@/lib/hooks/use-field';
 import { useItemPages } from '@/lib/hooks/use-items';
 import { useOutfits } from '@/lib/hooks/use-outfits';
 import { usePreferences } from '@/lib/hooks/use-preferences';
+import { useTodayProposal } from '@/lib/hooks/use-today-proposal';
 import { useOccasionLabel } from '@/lib/hooks/use-translated-constants';
-import { useUserToday } from '@/lib/hooks/use-user';
+import { useUserProfile, useUserToday } from '@/lib/hooks/use-user';
+import { NO_COLOR_FIELD, fieldColor } from '@/lib/outfit-color';
 import {
   NOT_SKIPPED,
   WORN_WINDOW_DAYS,
@@ -43,22 +49,36 @@ import type { Outfit } from '@/lib/types';
 const ITEM_PAGE_SIZE = 100;
 // Up to 500 pieces; the grid is for picking, not for browsing a huge wardrobe.
 const MAX_ITEM_PAGES = 5;
-const RECENT_LOOKS = 3;
 
 type Mode = 'none' | 'pick' | 'repeat';
+
+const PILL = 'h-12 rounded-full px-7 text-base font-semibold';
+
+function ChangedMind({ busy, onClick }: { busy: boolean; onClick: () => void }) {
+  const t = useTranslations('wearly.today');
+  return (
+    <Button variant="link" className="h-11 px-0 text-base underline" disabled={busy} onClick={onClick}>
+      {t('changedMind')}
+    </Button>
+  );
+}
 
 export default function TodayHome() {
   const t = useTranslations('wearly.today');
   const tLog = useTranslations('quickLog');
+  const tSwipe = useTranslations('swipe');
+  const words = useOutfitWords();
   const locale = useLocale();
   const occasionLabel = useOccasionLabel();
   const queryClient = useQueryClient();
   const today = useUserToday()();
-  const { data: prefs } = usePreferences();
+  const { data: prefs, isPending: prefsPending } = usePreferences();
+  // The profile carries the timezone, and with it which day "today" is.
+  const { isPending: profilePending } = useUserProfile();
   const [mode, setMode] = useState<Mode>('none');
   const sectionRef = useRef<HTMLElement>(null);
 
-  const { data: outfitList, isLoading: outfitsLoading } = useOutfits(
+  const outfitQuery = useOutfits(
     { date_from: daysAgo(today, WORN_WINDOW_DAYS), date_to: today, status: NOT_SKIPPED },
     1,
     100,
@@ -70,7 +90,7 @@ export default function TodayHome() {
     if (picking && hasMore && !isFetching && pageCount < MAX_ITEM_PAGES) setPageCount((n) => n + 1);
   }, [picking, hasMore, isFetching, pageCount]);
 
-  const outfits = useMemo(() => outfitList?.outfits ?? [], [outfitList]);
+  const outfits = useMemo(() => outfitQuery.data?.outfits ?? [], [outfitQuery.data]);
   const loggedToday = wornToday(outfits, today);
   const pending = pendingForToday(outfits, today);
   const toRepeat = outfitsToRepeat(outfits, today);
@@ -78,7 +98,22 @@ export default function TodayHome() {
 
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [occasion, setOccasion] = useState<string | null>(null);
-  const chosenOccasion = occasion ?? prefs?.default_occasion ?? 'casual';
+  const defaultOccasion = prefs?.default_occasion ?? 'casual';
+  const chosenOccasion = occasion ?? defaultOccasion;
+
+  // Without the list it is not known whether something is already worn, and asking costs quota.
+  const unreachable = outfitQuery.isError && !outfitQuery.data;
+  const known = !!outfitQuery.data && !prefsPending && !profilePending;
+  const isWorn = loggedToday.length > 0;
+  const proposal = useTodayProposal({
+    day: today,
+    occasion: defaultOccasion,
+    // The daily notification's outfit, when there is one, is today's proposal.
+    enabled: known && !isWorn && !pending,
+  });
+  const proposed = isWorn ? null : (pending ?? proposal.outfit);
+  const shown = isWorn ? loggedToday[0] : proposed;
+  useField(shown ? fieldColor(shown.items) : NO_COLOR_FIELD);
 
   const refreshWearCaches = () => {
     invalidateOutfitCaches(queryClient);
@@ -96,13 +131,19 @@ export default function TodayHome() {
     onError: (error) => toast.error(getErrorMessage(error, tLog('wornFailed'))),
   });
   const answer = useMutation({
-    mutationFn: ({ outfit, wear }: { outfit: Outfit; wear: boolean }) =>
-      wear ? wearSuggestionToday(outfit.id) : skipSuggestion(outfit.id),
+    mutationFn: async ({ outfit, wear }: { outfit: Outfit; wear: boolean }) => {
+      if (!wear) return skipSuggestion(outfit.id);
+      await wearSuggestionToday(outfit.id);
+      // Today is decided. One that stays open is only offered again by the swipe screen.
+      const others = proposal.open.filter((o) => o.id !== outfit.id);
+      await Promise.allSettled(others.map((o) => skipSuggestion(o.id)));
+    },
     onSuccess: (_, { wear }) => {
       if (wear) toast.success(tLog('wornLogged'));
-      refreshWearCaches();
     },
     onError: (error) => toast.error(getErrorMessage(error, tLog('wornFailed'))),
+    // Also after an error: the wear may have been saved and only the answer lost.
+    onSettled: refreshWearCaches,
   });
   const undoWear = useMutation({
     mutationFn: (outfit: Outfit) => undoWearToday(outfit.id),
@@ -130,29 +171,100 @@ export default function TodayHome() {
   const dayLabel = (day: string) =>
     new Date(`${day}T12:00:00`).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' });
 
+  const busy = answer.isPending || undoWear.isPending;
+  const byHand = (
+    <>
+      <Button variant="link" className="h-11 px-0 text-base underline" onClick={() => open('pick')}>
+        {isWorn ? t('addAnother') : t('pick')}
+      </Button>
+      {!isWorn && (
+        <Button variant="link" className="h-11 px-0 text-base underline" onClick={() => open('repeat')}>
+          {t('repeat')}
+        </Button>
+      )}
+    </>
+  );
+
   return (
     <div className="mx-auto max-w-3xl space-y-8 pb-40 lg:pb-24">
-      <TodayHeading today={today} />
-
-      {outfitsLoading ? (
-        <Skeleton className="h-48 w-full rounded-2xl" />
-      ) : (
-        <TodayBox
-          loggedToday={loggedToday}
-          pending={pending}
-          busy={answer.isPending || undoWear.isPending}
-          onPick={() => open('pick')}
-          onRepeat={() => open('repeat')}
-          onWear={(outfit) => answer.mutate({ outfit, wear: true })}
-          onSkip={(outfit) => answer.mutate({ outfit, wear: false })}
-          onUndoWear={(outfit) => undoWear.mutate(outfit)}
-        />
-      )}
+      <div>
+        {/* The height left between the header and the bottom bar, with the row below still in it. */}
+        <section className="flex min-h-[calc(100dvh-12.5rem-var(--safe-bottom))] flex-col gap-3 lg:min-h-[calc(100dvh-9rem)]">
+          {isWorn ? (
+            <>
+              <TodayStage title={t('loggedTitle')} text={words(loggedToday[0], false).title} items={loggedToday[0].items}>
+                <ChangedMind busy={busy} onClick={() => undoWear.mutate(loggedToday[0])} />
+              </TodayStage>
+              {loggedToday.slice(1).map((outfit) => (
+                <div key={outfit.id} className="border-t pt-3">
+                  <p className="font-medium">{words(outfit, false).title}</p>
+                  <div className="h-80">
+                    <OutfitComposition items={outfit.items} />
+                  </div>
+                  <ChangedMind busy={busy} onClick={() => undoWear.mutate(outfit)} />
+                </div>
+              ))}
+            </>
+          ) : proposed ? (
+            <TodayStage title={words(proposed, false).title} items={proposed.items}>
+              <Button className={PILL} disabled={busy} onClick={() => answer.mutate({ outfit: proposed, wear: true })}>
+                {answer.isPending && answer.variables.wear && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
+                {tSwipe('wear')}
+              </Button>
+              {pending && (
+                <Button
+                  variant="link"
+                  className="h-12 px-0 text-base underline"
+                  disabled={busy}
+                  onClick={() => answer.mutate({ outfit: proposed, wear: false })}
+                >
+                  {t('skip')}
+                </Button>
+              )}
+              <Button asChild variant="link" className="ml-auto h-12 px-0 text-base underline">
+                <Link href="/dashboard/swipe">{t('more')}</Link>
+              </Button>
+            </TodayStage>
+          ) : !unreachable && (!known || proposal.phase === 'loading' || proposal.phase === 'ready') ? (
+            <TodayStage title={t('preparing')} items="loading" />
+          ) : proposal.phase === 'answered' ? (
+            <TodayStage title={t('question')} text={t('allSeen')} items={null}>
+              <Button asChild className={PILL}>
+                <Link href="/dashboard/swipe">{t('suggest')}</Link>
+              </Button>
+            </TodayStage>
+          ) : proposal.phase === 'tooFew' ? (
+            <TodayStage title={tSwipe('tooFewTitle')} text={tSwipe('tooFewText')} items={null}>
+              <Button asChild className={PILL}>
+                <Link href="/dashboard/wardrobe">{tSwipe('wardrobe')}</Link>
+              </Button>
+            </TodayStage>
+          ) : (
+            <TodayStage
+              title={t('question')}
+              text={
+                <p role="alert">
+                  {tSwipe('failedTitle')}. {proposal.message ?? tSwipe('failedText')}
+                </p>
+              }
+              items={null}
+            >
+              <Button className={PILL} onClick={unreachable ? () => void outfitQuery.refetch() : proposal.retry}>
+                {tSwipe('retry')}
+              </Button>
+            </TodayStage>
+          )}
+          <div className="-mx-4 mt-auto sm:mx-0">
+            <WeekStrip outfits={outfits} today={today} />
+          </div>
+        </section>
+        <div className="flex h-14 items-center justify-between gap-4">{byHand}</div>
+      </div>
 
       {mode !== 'none' && (
         <section ref={sectionRef} className="scroll-mt-20 space-y-3" aria-labelledby="today-mode-title">
           <div className="flex items-center justify-between gap-2">
-            <h2 id="today-mode-title" className="font-serif text-xl">
+            <h2 id="today-mode-title" className="font-display text-xl">
               {mode === 'pick' ? t('pickTitle') : t('repeatTitle')}
             </h2>
             <Button variant="ghost" size="icon" onClick={() => setMode('none')} aria-label={t('close')}>
@@ -197,25 +309,11 @@ export default function TodayHome() {
         </section>
       )}
 
-      {mode === 'none' && toRepeat.length > 0 && (
-        <section className="space-y-3" aria-labelledby="today-recent-title">
-          <h2 id="today-recent-title" className="label-caps">{t('recentTitle')}</h2>
-          <div className="space-y-3">
-            {toRepeat.slice(0, RECENT_LOOKS).map((outfit) => (
-              <div key={outfit.id} className="flex items-center gap-3">
-                <span className="label-caps w-20 shrink-0">{dayLabel(wornOn(outfit)!)}</span>
-                <OutfitStrip items={outfit.items} />
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
       <InboxReminder />
 
       {picking && selected.size > 0 && (
         // Above the mobile bottom navigation (h-16), flush with the bottom next to the sidebar.
-        <div className="fixed inset-x-0 bottom-16 z-40 border-t bg-card p-3 shadow-lg lg:bottom-0 lg:left-72">
+        <div className="fixed inset-x-0 bottom-[calc(4rem+var(--safe-bottom))] z-40 border-t bg-card p-3 shadow-lg lg:bottom-0 lg:left-72">
           <div className="mx-auto max-w-5xl space-y-2">
             {/* One scrolling row, so the bar does not cover half the grid on a phone. */}
             <div className="-mx-3 overflow-x-auto px-3 pb-1 [&>div]:flex-nowrap [&_button]:shrink-0">

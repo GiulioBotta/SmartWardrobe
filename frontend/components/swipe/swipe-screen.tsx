@@ -3,7 +3,7 @@
 // Fork: "which outfit today?", one card at a time. Right wears it, left sets it aside, down changes
 // a piece; every gesture also has a button and an arrow key.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, Loader2, Undo2 } from 'lucide-react';
+import { Loader2, Undo2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { SwapItemDialog } from '@/components/suggest/swap-item-dialog';
@@ -16,19 +16,24 @@ import { WornToday } from '@/components/swipe/worn-today';
 import { useWeatherLine } from '@/components/today/today-heading';
 import { Button } from '@/components/ui/button';
 import { getErrorMessage } from '@/lib/api';
+import { useField } from '@/lib/hooks/use-field';
 import { useOutfits } from '@/lib/hooks/use-outfits';
 import { usePreferences } from '@/lib/hooks/use-preferences';
 import { NO_OFFSET, type SwipeOffset } from '@/lib/hooks/use-swipe-gesture';
 import { useUserProfile, useUserToday } from '@/lib/hooks/use-user';
+import { NO_COLOR_FIELD, fieldColor } from '@/lib/outfit-color';
 import { NOT_SKIPPED, WORN_WINDOW_DAYS, daysAgo, wornToday } from '@/lib/quick-log';
 import type { SwipeDirection } from '@/lib/swipe-deck';
 import type { Outfit, OutfitItem } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 interface Leaving {
   outfit: Outfit;
   direction: 'left' | 'right';
   from: SwipeOffset;
 }
+
+const ACTION = 'h-12 rounded-full text-base font-semibold';
 
 /** Where the card waits while its answer is saved. */
 const HELD: SwipeOffset = { x: 24, y: 0, width: 0 };
@@ -78,6 +83,9 @@ export function SwipeScreen() {
   const { deck, load, occasion, start, stop } = deckApi;
   const titleOf = (outfit: Outfit) => words(outfit, deck.edited.has(outfit.id)).title;
   const [top, next] = deck.cards;
+  // The page is the colour of the outfit on it, and changes as soon as the next one is up.
+  const shown = view === 'worn' && !leaving ? worn[0] : top;
+  useField(shown ? fieldColor(shown.items) : NO_COLOR_FIELD);
 
   // Once, when what is worn today is known. The cleanup lets a remount start over, as in
   // development, where React mounts everything twice.
@@ -268,8 +276,8 @@ export function SwipeScreen() {
 
   const showCards = view === 'deck';
   return (
-    // The height left between the header and the bottom bar, so nothing here scrolls on a phone.
-    <div className="mx-auto -mt-3 flex h-[calc(100dvh-9.75rem)] min-h-96 max-w-md flex-col gap-3 lg:mt-0 lg:h-[calc(100dvh-7rem)] lg:max-h-[44rem]">
+    // The height left above the bottom bar, so nothing here scrolls on a phone.
+    <div className="mx-auto flex h-[calc(100dvh-5.5rem-var(--safe-bottom))] min-h-96 max-w-md flex-col gap-3 lg:h-[calc(100dvh-3rem)] lg:max-h-[52rem]">
       {live}
       <h1 className="sr-only">{t('title')}</h1>
       <div className="flex h-11 shrink-0 items-center gap-2">
@@ -279,22 +287,23 @@ export function SwipeScreen() {
           disabled={saving || editing || occasion === null}
           onChange={changeOccasion}
         />
-        <p className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{weather}</p>
-        <Button variant="ghost" className="h-11 gap-2 px-3" disabled={!canUndo} onClick={undo}>
+        <p className="min-w-0 flex-1 truncate text-sm">{weather}</p>
+        <Button variant="ghost" className="-mr-3 h-11 gap-2 px-3 text-base" disabled={!canUndo} onClick={undo}>
           <Undo2 className="h-4 w-4" aria-hidden="true" />
           {t('undo')}
         </Button>
       </div>
 
-      <div ref={cardRef} className="relative min-h-0 flex-1">
+      <div ref={cardRef} className="relative -mx-4 min-h-0 flex-1 sm:mx-0">
         {showCards && next && (
-          <CardBehind key={`behind-${next.id}`}>
+          <CardBehind key={`behind-${next.id}`} color={fieldColor(next.items)}>
             <OutfitFace outfit={next} edited={deck.edited.has(next.id)} />
           </CardBehind>
         )}
         {showCards && top && (
           <SwipeCard
             key={top.id}
+            color={fieldColor(top.items)}
             disabled={!canAct}
             saving={saving}
             returning={returningId === top.id}
@@ -305,7 +314,12 @@ export function SwipeScreen() {
         )}
         {showCards && !top && <DeckMessage load={load} onRetry={() => void deckApi.retry()} />}
         {leaving && (
-          <LeavingCard key={`leaving-${leaving.outfit.id}`} direction={leaving.direction} from={leaving.from}>
+          <LeavingCard
+            key={`leaving-${leaving.outfit.id}`}
+            color={fieldColor(leaving.outfit.items)}
+            direction={leaving.direction}
+            from={leaving.from}
+          >
             <OutfitFace outfit={leaving.outfit} edited={deck.edited.has(leaving.outfit.id)} />
           </LeavingCard>
         )}
@@ -319,26 +333,21 @@ export function SwipeScreen() {
 
       {showCards && top && (
         editing ? (
-          <Button variant="outline" className="h-12 shrink-0" onClick={stopEditing}>
+          <Button variant="outline" className="h-12 shrink-0 rounded-full text-base font-semibold" onClick={stopEditing}>
             {t('keepIt')}
           </Button>
         ) : (
-          <div className="grid shrink-0 grid-cols-[1fr_1fr_1.3fr] gap-2">
-            <Button variant="outline" className="h-12 gap-2 px-2" disabled={saving} onClick={() => discard()}>
-              <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+          // In the direction of each gesture: left sets aside, right wears.
+          <div className="flex shrink-0 items-center justify-between gap-2">
+            <Button variant="ghost" className={cn(ACTION, '-ml-3 px-3')} disabled={saving} onClick={() => discard()}>
               {t('discard')}
             </Button>
-            <Button ref={editButtonRef} variant="outline" className="h-12 gap-2 px-2" disabled={saving} onClick={edit}>
-              <ArrowDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <Button ref={editButtonRef} variant="ghost" className={cn(ACTION, 'px-3')} disabled={saving} onClick={edit}>
               {t('edit')}
             </Button>
-            <Button className="h-12 gap-2 px-2" disabled={saving} onClick={() => void wear()}>
+            <Button className={cn(ACTION, 'gap-2 px-7')} disabled={saving} onClick={() => void wear()}>
               {t('wear')}
-              {saving ? (
-                <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
-              ) : (
-                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-              )}
+              {saving && <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />}
             </Button>
           </div>
         )

@@ -226,6 +226,10 @@ class Settings(BaseSettings):
     # user can switch on, and collections they fill by hand, all in one order they choose.
     wardrobe_sections_enabled: bool = Field(default=False)
 
+    # The fork's garment cutouts (/item-cutouts): each photo without its background, made on the
+    # image worker with the provider above and kept beside the photo, which is never changed.
+    garment_cutouts_enabled: bool = Field(default=False)
+
     @property
     def effective_ai_vision_enabled(self) -> bool:
         """Whether internal vision (auto-tagging) is active.

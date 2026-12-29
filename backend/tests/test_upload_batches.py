@@ -539,6 +539,34 @@ class TestInboxActions:
         assert (rescued["status"], rescued["error"]) == ("ready", None)
         assert groups[_gid(b)]["blocked_reason"] is None
 
+    async def test_new_main_color_replaces_the_old_one_in_the_list(
+        self, client, auth_headers, enabled, db_session, test_user
+    ):
+        batch, (two_tone, plain, bare) = await _garments(db_session, test_user, [1, 1, 1])
+        two_tone[0].tags = {"type": "hoodie", "primary_color": "tan", "colors": ["tan", "cream"]}
+        plain[0].tags = {"type": "hoodie", "primary_color": "brown", "colors": ["brown"]}
+        await db_session.commit()
+
+        async def edit(photos, changes):
+            response = await client.patch(
+                self._url(batch, "/groups"),
+                json={"group_ids": [_gid(p) for p in photos], "changes": changes},
+                headers=auth_headers,
+            )
+            groups = {g["group_id"]: g for g in response.json()["groups"]}
+            return [groups[_gid(p)]["photos"][0]["tags"].get("colors") for p in photos]
+
+        # A bulk edit sends only the main colour, so each garment keeps its other ones.
+        assert await edit([two_tone, plain, bare], {"primary_color": "gray"}) == [
+            ["gray", "cream"],
+            ["gray"],
+            None,
+        ]
+        # A list sent by the user wins.
+        assert await edit([plain], {"primary_color": "navy", "colors": ["navy", "red"]}) == [
+            ["navy", "red"]
+        ]
+
     async def test_merge_keeps_the_earliest_garment(
         self, client, auth_headers, enabled, db_session, test_user
     ):

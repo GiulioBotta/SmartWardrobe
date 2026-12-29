@@ -1,7 +1,7 @@
 'use client';
 
-// Fork: Wearly's menu — Oggi · Armadio · Outfit, plus an "Altro" group. The same entries feed the
-// desktop sidebar and the phone's bottom bar (where "Altro" is a page of its own).
+// Fork: Wearly's menu — Oggi · Armadio · Outfit, plus an "Altro" group. The first feed the
+// phone's bottom bar and the desktop sidebar; the rest the sidebar and the profile menu.
 import { BarChart3, CalendarCheck, Inbox, LayoutGrid, Settings, Shirt, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useBatchUploadEnabled } from '@/lib/hooks/use-batch-inbox';
@@ -12,8 +12,6 @@ export interface NavEntry {
   href: string;
   icon: LucideIcon;
 }
-
-export const MORE_HREF = '/dashboard/more';
 
 export function useNavigation(): { primary: NavEntry[]; more: NavEntry[] } {
   const t = useTranslations('wearly.nav');

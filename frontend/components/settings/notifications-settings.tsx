@@ -401,7 +401,7 @@ export function NotificationsSettings() {
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="font-serif text-2xl tracking-tight">{t('title')}</h2>
+        <h2 className="font-display text-2xl">{t('title')}</h2>
         <p className="text-muted-foreground">
           {t('subtitle')}
         </p>

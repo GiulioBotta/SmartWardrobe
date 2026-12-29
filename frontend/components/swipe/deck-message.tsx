@@ -4,10 +4,10 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { OutfitShapes } from '@/components/outfits/outfit-composition';
 import { FiltersLink } from '@/components/swipe/occasion-button';
 import type { LoadState } from '@/components/swipe/use-swipe-deck';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
 
 const SLOW_AFTER_MS = 8000;
 
@@ -19,14 +19,12 @@ function DeckLoading() {
     return () => clearTimeout(timer);
   }, []);
   return (
-    <div role="status" className="flex h-full flex-col gap-3 rounded-2xl border p-3 sm:p-4">
-      <p className="font-serif text-lg leading-snug">{t('loading')}</p>
-      <p className="min-h-5 text-sm text-muted-foreground">{slow && t('loadingSlow')}</p>
-      <div className="grid min-h-0 flex-1 grid-cols-2 gap-2" aria-hidden="true">
-        {[0, 1, 2, 3].map((n) => (
-          <Skeleton key={n} className="h-full rounded-md" />
-        ))}
+    <div role="status" className="flex h-full flex-col gap-3 p-4">
+      <div className="min-h-0 flex-1">
+        <OutfitShapes />
       </div>
+      <p className="font-display text-3xl leading-none">{t('loading')}</p>
+      <p className="min-h-5 text-sm">{slow && t('loadingSlow')}</p>
     </div>
   );
 }
@@ -46,21 +44,21 @@ export function DeckMessage({ load, onRetry }: { load: LoadState; onRetry: () =>
     <div
       role={load.phase === 'finished' ? 'status' : 'alert'}
       data-testid={`swipe-${load.phase}`}
-      className="flex h-full flex-col justify-center gap-4 rounded-2xl border p-6"
+      className="flex h-full flex-col justify-center gap-4 p-4"
     >
       <div className="space-y-2">
-        <h2 className="text-balance font-serif text-2xl">{title}</h2>
-        <p className="text-sm text-muted-foreground">{text}</p>
+        <h2 className="text-balance font-display text-4xl leading-none">{title}</h2>
+        <p>{text}</p>
       </div>
       <div className="flex flex-col gap-2">
         {load.phase === 'tooFew' && (
-          <Button asChild className="h-11">
+          <Button asChild className="h-12 rounded-full text-base font-semibold">
             <Link href="/dashboard/wardrobe">{t('wardrobe')}</Link>
           </Button>
         )}
         <Button
           variant={load.phase === 'failed' ? 'default' : 'outline'}
-          className="h-11"
+          className="h-12 rounded-full text-base font-semibold"
           onClick={onRetry}
         >
           {load.phase === 'finished' ? t('searchAgain') : t('retry')}

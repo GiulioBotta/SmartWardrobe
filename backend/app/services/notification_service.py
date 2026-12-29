@@ -21,6 +21,7 @@ from app.services.notification_providers import (
     format_temperature,
     send_via_channel,
 )
+from app.utils.highlights import read_highlights
 from app.utils.timezone import get_user_today
 
 logger = logging.getLogger(__name__)
@@ -418,12 +419,7 @@ class NotificationDispatcher:
         if temp is not None:
             title = f"{title} - {format_temperature(temp)}"
 
-        highlights = []
-        if isinstance(outfit.ai_raw_response, dict):
-            highlights = outfit.ai_raw_response.get("highlights", [])
-        if not isinstance(highlights, list):
-            highlights = []
-        highlights = [str(h) for h in highlights[:3]]
+        highlights = (read_highlights(outfit.ai_raw_response) or [])[:3]
 
         tip_line = f"Tip: {outfit.style_notes}" if outfit.style_notes else None
         highlight_lines = "\n".join(f"* {h}" for h in highlights) or None

@@ -335,7 +335,7 @@ function OutfitCard({
     <Card className="overflow-hidden flex flex-col h-full">
       <div className="bg-secondary p-4 border-b">
         <div className="flex items-baseline justify-between gap-3">
-          <h3 className="min-w-0 break-words font-serif text-lg leading-snug">
+          <h3 className="min-w-0 break-words font-display text-lg leading-snug">
             {outfit.reasoning || (badgeLabel ?? t('yourOutfit'))}
           </h3>
           {/* The switcher above already names the look in the single view. */}
@@ -792,7 +792,7 @@ function SuggestContent() {
         isCompareAll && outfits.length > 0 ? "max-w-5xl" : "max-w-2xl"
       )}
     >
-      <h1 className="font-serif text-3xl tracking-tight">{t('title')}</h1>
+      <h1 className="font-display text-3xl">{t('title')}</h1>
 
       {error && (
         <Alert variant="destructive">

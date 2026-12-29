@@ -6,11 +6,11 @@
     "more": "More",
     "inbox": "To review",
     "analytics": "Insights",
-    "settings": "Settings"
+    "settings": "Settings",
+    "profile": "プロフィールとその他"
   },
   "today": {
     "question": "What are you wearing today?",
-    "nothingYet": "Nothing logged yet",
     "suggest": "Suggest an outfit",
     "pick": "I'll pick",
     "repeat": "Wear a look again",
@@ -19,8 +19,6 @@
     "changedMind": "気が変わった",
     "wearUndone": "今日の記録から外しました",
     "undoFailed": "取り消せませんでした",
-    "proposedTitle": "Here's today's suggestion",
-    "wearIt": "Wearing it today",
     "skip": "Skip",
     "pickTitle": "Pick the pieces",
     "pickHint": "Tap what you have on, then choose the occasion and save.",
@@ -29,13 +27,22 @@
     "nothingToRepeat": "No outfits worn in the last 14 days.",
     "noItems": "The wardrobe is empty: upload some items first.",
     "close": "Close",
-    "recentTitle": "Recently worn",
-    "inboxReminder": "{count, plural, one {# photo to review} other {# photos to review}}"
+    "inboxReminder": "{count, plural, one {# photo to review} other {# photos to review}}",
+    "preparing": "今日のコーデを準備しています",
+    "more": "ほかを見る",
+    "allSeen": "今日の提案はすべて見ました。",
+    "week": "この7日間",
+    "noOutfitThatDay": "{day}：記録なし"
   },
   "outfits": {
     "tabs": {
       "looks": "Looks",
       "history": "History"
     }
+  },
+  "cutout": {
+    "usePhoto": "元の写真を使う",
+    "useCutout": "切り抜きを使う",
+    "failed": "画像を変更できませんでした"
   }
 }

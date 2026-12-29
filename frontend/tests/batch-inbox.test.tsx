@@ -149,6 +149,7 @@ describe('changedFields', () => {
     name: '',
     brand: 'Uniqlo',
     season: ['summer'],
+    other_colors: [] as string[] | null,
   }
 
   it('sends only what the user changed', () => {
@@ -161,6 +162,23 @@ describe('changedFields', () => {
   it('leaves seasons alone in a bulk edit until the user sets them', () => {
     const bulk = { ...start, season: null }
     expect(changedFields(bulk, { ...bulk, material: 'wool' })).toEqual({ material: 'wool' })
+  })
+
+  it('sends the whole colour list with a new main or other colour', () => {
+    const tan = { ...start, primary_color: 'tan', other_colors: ['cream'] }
+    expect(changedFields(tan, { ...tan, other_colors: ['cream', 'black'] })).toEqual({
+      primary_color: 'tan',
+      colors: ['tan', 'cream', 'black'],
+    })
+    expect(changedFields(tan, { ...tan, primary_color: 'gray' })).toEqual({
+      primary_color: 'gray',
+      colors: ['gray', 'cream'],
+    })
+  })
+
+  it('sends only the main colour in a bulk edit', () => {
+    const bulk = { ...start, season: null, other_colors: null }
+    expect(changedFields(bulk, { ...bulk, primary_color: 'gray' })).toEqual({ primary_color: 'gray' })
   })
 })
 

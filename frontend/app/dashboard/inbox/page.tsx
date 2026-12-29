@@ -315,7 +315,7 @@ export default function InboxPage() {
 
       {selected.size > 0 && (
         // Above the mobile bottom navigation (h-16), flush with the bottom next to the sidebar.
-        <div className="fixed inset-x-0 bottom-16 z-40 border-t bg-card p-3 shadow-lg lg:bottom-0 lg:left-72">
+        <div className="fixed inset-x-0 bottom-[calc(4rem+var(--safe-bottom))] z-40 border-t bg-card p-3 shadow-lg lg:bottom-0 lg:left-72">
           <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-2">
             <span className="mr-auto text-sm font-medium">{t('toolbar.selected', { count: selected.size })}</span>
             <Button size="sm" disabled={busy} onClick={() => runConfirm(selectedIds)}>

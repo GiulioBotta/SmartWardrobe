@@ -72,6 +72,8 @@ async def feature_check() -> dict[str, Any]:
         "batch_upload": get_settings().batch_upload_enabled,
         # Fork: wardrobe grouped by category, with collections (WARDROBE_SECTIONS_ENABLED).
         "wardrobe_sections": get_settings().wardrobe_sections_enabled,
+        # Fork: garments without their background (GARMENT_CUTOUTS_ENABLED).
+        "garment_cutouts": get_settings().garment_cutouts_enabled,
     }
     try:
         get_provider()

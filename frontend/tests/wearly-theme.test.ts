@@ -2,37 +2,36 @@ import { readFileSync } from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-// Wearly's "Caffè e crema" palette with the warm moka accent (spec 2026-10-27-wearly-redesign).
+// "Il colore di oggi": a neutral page that leaves the colour to the clothes (spec 2026-12-24-color-of-the-day).
 const LIGHT: Record<string, string> = {
-  '--background': '#f8f1e7',
-  '--card': '#f8f1e7',
-  '--foreground': '#3b2a20',
-  '--secondary': '#efe3d3',
-  '--muted': '#efe3d3',
-  '--accent': '#efe3d3',
-  // #8a6a52 in the mockups, darkened to stay readable (WCAG AA) on the beige surfaces.
-  '--muted-foreground': '#765a45',
-  '--border': '#d8c6b2',
-  '--input': '#d8c6b2',
-  '--primary': '#3b2a20',
-  '--primary-foreground': '#f8f1e7',
-  '--brand': '#8f705c',
-  '--ring': '#8f705c',
+  '--background': '#f2f1f0',
+  '--card': '#f2f1f0',
+  '--foreground': '#1b1416',
+  '--secondary': '#e5e3e1',
+  '--muted': '#e5e3e1',
+  '--accent': '#e5e3e1',
+  '--muted-foreground': '#5f5659',
+  '--border': '#d2cecb',
+  '--input': '#d2cecb',
+  '--primary': '#1b1416',
+  '--primary-foreground': '#ffffff',
+  '--brand': '#1b1416',
+  '--ring': '#1b1416',
 }
 const DARK: Record<string, string> = {
-  '--background': '#241a15',
-  '--card': '#241a15',
-  '--foreground': '#f3e8da',
-  '--secondary': '#322520',
-  '--muted': '#322520',
-  '--accent': '#322520',
-  '--muted-foreground': '#b59b86',
-  '--border': '#4a3a30',
-  '--input': '#4a3a30',
-  '--primary': '#f3e8da',
-  '--primary-foreground': '#241a15',
-  '--brand': '#cdac94',
-  '--ring': '#cdac94',
+  '--background': '#1b1416',
+  '--card': '#1b1416',
+  '--foreground': '#f2f1f0',
+  '--secondary': '#2b2326',
+  '--muted': '#2b2326',
+  '--accent': '#2b2326',
+  '--muted-foreground': '#b5abae',
+  '--border': '#42383c',
+  '--input': '#42383c',
+  '--primary': '#f2f1f0',
+  '--primary-foreground': '#1b1416',
+  '--brand': '#f2f1f0',
+  '--ring': '#f2f1f0',
 }
 
 const css = readFileSync(path.resolve(__dirname, '../app/globals.css'), 'utf8')
@@ -69,26 +68,28 @@ function expectClose(actual: string | undefined, hex: string, name: string) {
 }
 
 describe('Wearly theme tokens', () => {
-  it('light theme uses the Caffè e crema palette', () => {
+  it('light theme is ink on a neutral page', () => {
     const vars = block(':root')
     for (const [name, hex] of Object.entries(LIGHT)) expectClose(vars[name], hex, name)
   })
 
-  it('dark theme is the same coffee with the lights off', () => {
+  it('dark theme is the same pair the other way round', () => {
     const vars = block('.dark')
     for (const [name, hex] of Object.entries(DARK)) expectClose(vars[name], hex, name)
   })
 
-  it('exposes the brand colour and a serif title font to Tailwind', async () => {
+  it('exposes the brand colour and the one typeface to Tailwind', async () => {
     const config = (await import('../tailwind.config.js')).default as {
       theme: { extend: { colors: Record<string, unknown>; fontFamily: Record<string, string[]> } }
     }
     expect(config.theme.extend.colors.brand).toBeDefined()
-    expect(config.theme.extend.fontFamily.serif[0]).toBe('var(--font-serif)')
+    expect(config.theme.extend.fontFamily.sans[0]).toBe('var(--font-sans)')
+    expect(config.theme.extend.fontFamily.serif).toBeUndefined()
   })
 
-  it('defines the small-caps detail style', () => {
+  it('defines the detail and title styles', () => {
     expect(css).toMatch(/\.label-caps\s*\{/)
+    expect(css).toMatch(/\.font-display\s*\{/)
   })
 })
 
@@ -104,6 +105,15 @@ function contrast(a: string, b: string) {
   const [hi, lo] = [luminance(hslToRgb(a)), luminance(hslToRgb(b))].sort((x, y) => y - x)
   return (hi + 0.05) / (lo + 0.05)
 }
+
+describe('the field', () => {
+  it('has its own ink, so the dark theme does not put light text on a mid tone', () => {
+    const vars = block('html[data-field] .field')
+    for (const name of ['--foreground', '--muted-foreground', '--primary', '--destructive']) {
+      expectClose(vars[name], '#1b1416', name)
+    }
+  })
+})
 
 describe('readable text', () => {
   it.each([

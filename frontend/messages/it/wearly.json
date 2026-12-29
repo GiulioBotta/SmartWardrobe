@@ -6,11 +6,11 @@
     "more": "Altro",
     "inbox": "Da rivedere",
     "analytics": "Analisi",
-    "settings": "Impostazioni"
+    "settings": "Impostazioni",
+    "profile": "Profilo e altro"
   },
   "today": {
     "question": "Cosa indossi oggi?",
-    "nothingYet": "Non hai ancora registrato niente",
     "suggest": "Proponimi un outfit",
     "pick": "Scelgo io",
     "repeat": "Rimetti un look",
@@ -19,8 +19,6 @@
     "changedMind": "Ho cambiato idea",
     "wearUndone": "Tolto da oggi",
     "undoFailed": "Non sono riuscito ad annullare",
-    "proposedTitle": "Ecco la proposta di oggi",
-    "wearIt": "Lo metto oggi",
     "skip": "Scarta",
     "pickTitle": "Scegli i capi",
     "pickHint": "Tocca quello che hai addosso, poi scegli l'occasione e salva.",
@@ -29,13 +27,22 @@
     "nothingToRepeat": "Nessun outfit indossato negli ultimi 14 giorni.",
     "noItems": "L'armadio è vuoto: carica prima qualche capo.",
     "close": "Chiudi",
-    "recentTitle": "Indossati di recente",
-    "inboxReminder": "{count, plural, one {# foto da rivedere} other {# foto da rivedere}}"
+    "inboxReminder": "{count, plural, one {# foto da rivedere} other {# foto da rivedere}}",
+    "preparing": "Preparo l'outfit di oggi",
+    "more": "Vedi altri",
+    "allSeen": "Le proposte di oggi le hai già viste.",
+    "week": "Gli ultimi sette giorni",
+    "noOutfitThatDay": "{day}: nessun outfit registrato"
   },
   "outfits": {
     "tabs": {
       "looks": "Look",
       "history": "Cronologia"
     }
+  },
+  "cutout": {
+    "usePhoto": "Usa la foto intera",
+    "useCutout": "Usa il ritaglio",
+    "failed": "Non è stato possibile cambiare l'immagine"
   }
 }

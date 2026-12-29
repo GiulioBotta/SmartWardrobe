@@ -3,7 +3,7 @@
 // Fork: the end of the swipe screen: what is logged as worn today, and the way back.
 import { useTranslations } from 'next-intl';
 import { useOutfitWords } from '@/components/swipe/outfit-face';
-import { PieceGrid } from '@/components/swipe/piece-grid';
+import { OutfitComposition } from '@/components/outfits/outfit-composition';
 import { Button } from '@/components/ui/button';
 import type { Outfit } from '@/lib/types';
 
@@ -21,14 +21,14 @@ export function WornToday({ outfits, edited, busy, error, onUndo, onChooseAnothe
   const words = useOutfitWords();
   return (
     <div className="mx-auto max-w-md space-y-6" data-testid="swipe-worn">
-      <h1 className="font-serif text-3xl tracking-tight">{t('wornTitle')}</h1>
+      <h1 className="font-display text-4xl leading-none">{t('wornTitle')}</h1>
       {outfits.map((outfit) => (
         <article key={outfit.id} className="space-y-3">
-          <h2 className="font-serif text-lg leading-snug">{words(outfit, edited.has(outfit.id)).title}</h2>
-          <div className="h-56">
-            <PieceGrid items={outfit.items} />
+          <h2 className="text-lg font-medium leading-snug">{words(outfit, edited.has(outfit.id)).title}</h2>
+          <div className="h-[min(24rem,50dvh)]">
+            <OutfitComposition items={outfit.items} />
           </div>
-          <Button variant="outline" className="h-11 w-full" disabled={busy} onClick={() => onUndo(outfit)}>
+          <Button variant="outline" className="h-12 w-full rounded-full text-base" disabled={busy} onClick={() => onUndo(outfit)}>
             {t('changedMind')}
           </Button>
         </article>
@@ -38,7 +38,7 @@ export function WornToday({ outfits, edited, busy, error, onUndo, onChooseAnothe
           {error}
         </p>
       )}
-      <Button variant="ghost" className="h-11 w-full" disabled={busy} onClick={onChooseAnother}>
+      <Button variant="ghost" className="h-12 w-full rounded-full text-base" disabled={busy} onClick={onChooseAnother}>
         {t('chooseAnother')}
       </Button>
     </div>

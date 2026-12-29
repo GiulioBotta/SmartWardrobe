@@ -7,6 +7,7 @@ from app.api.auth import router as auth_router
 from app.api.families import router as families_router
 from app.api.health import router as health_router
 from app.api.images import router as images_router
+from app.api.item_cutouts import router as item_cutouts_router
 from app.api.item_similarity import router as item_similarity_router
 from app.api.items import router as items_router
 from app.api.learning import router as learning_router
@@ -29,6 +30,8 @@ api_router.include_router(auth_router)
 api_router.include_router(users_router)
 api_router.include_router(items_router)
 api_router.include_router(item_similarity_router)
+# Fork: garments without their background (GARMENT_CUTOUTS_ENABLED).
+api_router.include_router(item_cutouts_router)
 api_router.include_router(upload_batches_router)
 # Fork: grouped wardrobe (WARDROBE_SECTIONS_ENABLED).
 api_router.include_router(wardrobe_sections_router)

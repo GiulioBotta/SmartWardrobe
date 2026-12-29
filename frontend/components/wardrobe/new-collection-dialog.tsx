@@ -66,7 +66,7 @@ export function NewCollectionDialog({ open, onOpenChange, initialItemIds }: NewC
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="font-serif text-2xl font-normal">{t('collection.title')}</DialogTitle>
+          <DialogTitle className="font-display text-2xl">{t('collection.title')}</DialogTitle>
         </DialogHeader>
         <div className="space-y-2">
           <Label htmlFor="collection-name">{t('collection.nameLabel')}</Label>

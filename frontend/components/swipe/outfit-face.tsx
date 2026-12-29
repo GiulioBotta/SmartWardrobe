@@ -1,8 +1,9 @@
 'use client';
 
-// Fork: what an outfit card shows: title, one reason, the pieces.
+// Fork: what an outfit card shows: the pieces laid out, a title, one reason.
 import { memo } from 'react';
 import { useTranslations } from 'next-intl';
+import { OutfitComposition } from '@/components/outfits/outfit-composition';
 import { PieceGrid } from '@/components/swipe/piece-grid';
 import { useOccasionLabel } from '@/lib/hooks/use-translated-constants';
 import type { Outfit, OutfitItem } from '@/lib/types';
@@ -31,17 +32,14 @@ export const OutfitFace = memo(function OutfitFace({ outfit, edited, onPick }: O
   const t = useTranslations('swipe');
   const { title, reason } = useOutfitWords()(outfit, edited);
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3 p-3 sm:p-4">
-      <div className="shrink-0 space-y-1">
-        <h2 className="line-clamp-2 text-balance font-serif text-lg leading-snug">
-          {onPick ? t('pickPiece') : title}
-        </h2>
-        {!onPick && reason && (
-          <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">{reason}</p>
-        )}
-      </div>
+    <div className="flex h-full min-h-0 flex-col gap-3 p-4">
       <div className="min-h-0 flex-1">
-        <PieceGrid items={outfit.items} onPick={onPick} />
+        {/* Whole and apart while one is being chosen: laid out, they cover each other. */}
+        {onPick ? <PieceGrid items={outfit.items} onPick={onPick} /> : <OutfitComposition items={outfit.items} />}
+      </div>
+      <div className="shrink-0 space-y-1">
+        <h2 className="line-clamp-2 text-balance font-display text-3xl leading-none">{onPick ? t('pickPiece') : title}</h2>
+        {!onPick && reason && <p className="line-clamp-2 text-sm leading-snug">{reason}</p>}
       </div>
     </div>
   );

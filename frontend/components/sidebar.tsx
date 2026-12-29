@@ -39,7 +39,7 @@ export function Sidebar() {
         <div className="flex h-16 shrink-0 items-center">
           <Link href="/dashboard" className="flex items-center gap-3">
             <LogoMark size={32} />
-            <span className="font-serif text-2xl tracking-tight">{APP_NAME}</span>
+            <span className="font-display text-2xl">{APP_NAME}</span>
           </Link>
         </div>
         <nav className="flex flex-1 flex-col gap-y-6">

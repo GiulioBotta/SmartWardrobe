@@ -22,6 +22,7 @@ os.environ.pop("AI_REASONING_EFFORT", None)
 os.environ.pop("EMBEDDINGS_ENABLED", None)
 os.environ.pop("BATCH_UPLOAD_ENABLED", None)
 os.environ.pop("WARDROBE_SECTIONS_ENABLED", None)
+os.environ.pop("GARMENT_CUTOUTS_ENABLED", None)
 
 from collections.abc import AsyncGenerator
 from typing import Any

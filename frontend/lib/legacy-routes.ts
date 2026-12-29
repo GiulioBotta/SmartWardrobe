@@ -4,6 +4,8 @@
 import { HIDDEN_SECTIONS, isSectionVisible, type Section } from '@/lib/sections';
 
 const MOVED: Record<string, string> = {
+  // The entries of the old "Altro" page are in the profile menu.
+  '/dashboard/more': '/dashboard',
   '/dashboard/history': '/dashboard/outfits?tab=history',
   '/dashboard/notifications': '/dashboard/settings#notifications',
   '/dashboard/today': '/dashboard',

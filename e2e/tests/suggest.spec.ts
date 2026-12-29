@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Route } from '@playwright/test';
+import { expect, test, type Page, type Route } from '../fixtures';
 
 // The suggestion page with several pinned items, the filter panel and swapping one item.
 // Login and the wardrobe are real (dev login, the dev user's items); the AI-backed calls are

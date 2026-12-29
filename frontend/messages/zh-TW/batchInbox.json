@@ -64,6 +64,7 @@
   "fields": {
     "type": "Type",
     "color": "Main colour",
+    "otherColors": "其他顏色",
     "pattern": "Pattern",
     "material": "Material",
     "formality": "Formality",

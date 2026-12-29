@@ -5,10 +5,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
-import { api, ApiError, getErrorMessage } from '@/lib/api';
+import { api, ApiError } from '@/lib/api';
 import { invalidateEveryItemWearCache, invalidateOutfitCaches } from '@/lib/hooks/cache-invalidation';
 import { queryKeys } from '@/lib/hooks/query-keys';
 import type { OutfitListResponse } from '@/lib/hooks/use-outfits';
+import { suggestionError } from '@/lib/hooks/use-today-proposal';
 import { applySessionToken } from '@/lib/hooks/use-session-token';
 import { MAX_PAGE_SIZE } from '@/lib/pagination';
 import { skipSuggestion, undoWearToday, wearSuggestionToday } from '@/lib/quick-log';
@@ -36,13 +37,6 @@ export interface LoadState {
 }
 
 const ATTEMPTS_FOR_SOMETHING_NEW = 2;
-
-function serverMessage(error: unknown): string | null {
-  // getErrorMessage hides every 5xx, but on this endpoint a 503 says why the AI cannot answer
-  // (daily quota used up, model not reachable).
-  if (error instanceof ApiError && error.status === 503) return error.message;
-  return getErrorMessage(error, '') || null;
-}
 
 export function useSwipeDeck({
   today,
@@ -189,7 +183,7 @@ export function useSwipeDeck({
       }
       setLoad({ phase: 'finished', message: null });
     } catch (error) {
-      const message = serverMessage(error);
+      const message = suggestionError(error);
       if (isOld()) return;
       const tooFew = error instanceof ApiError && error.status === 400;
       setLoad({ phase: tooFew ? 'tooFew' : 'failed', message });

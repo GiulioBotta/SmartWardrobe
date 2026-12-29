@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Route } from '@playwright/test';
+import { expect, test, type Page, type Route } from '../fixtures';
 
 // The quick wear log: the "Oggi" home (repeat a past look, pick pieces by hand) and
 // "Wearing it today" on a suggestion. The wardrobe is read for real; every call that would
@@ -70,9 +70,12 @@ test('repeats a past look and logs hand-picked pieces as worn today', async ({ p
 
   // Wearly opens on "Oggi" (/dashboard) right after login.
   await login(page);
-  await expect(page.getByRole('heading', { name: 'Cosa indossi oggi?' })).toBeVisible();
-  await expect(page.getByText('Non hai ancora registrato niente')).toBeVisible();
-  await expect(page.getByText('Indossati di recente')).toBeVisible();
+  // The one look the server knows is five days old, so today is open and the week has one colour.
+  const week = page.getByRole('list', { name: 'Gli ultimi sette giorni' });
+  await expect(week.getByRole('listitem')).toHaveCount(7);
+  await week.getByRole('button').click();
+  await expect(page.getByRole('dialog').getByText('E2E last week')).toBeVisible();
+  await page.keyboard.press('Escape');
 
   await page.getByRole('button', { name: 'Rimetti un look' }).click();
   const repeatCard = page.getByTestId('repeat-outfit');

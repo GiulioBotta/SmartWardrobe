@@ -17,6 +17,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { primaryPhoto, type Garment, type GarmentChanges, type GarmentTags } from '@/lib/batch-inbox';
+import { OtherColorsPicker } from '@/components/wardrobe/other-colors-picker';
+import { colorChanges, otherColors } from '@/lib/garment-colors';
 import { PATTERN_VALUES } from '@/lib/garment-tags';
 import { FORMALITY_VALUES, MATERIAL_VALUES } from '@/lib/generated/garment-vocabulary';
 import {
@@ -43,6 +45,8 @@ interface FormState {
   name: string;
   brand: string;
   season: string[] | null;
+  // null in a bulk edit: each garment keeps its own.
+  other_colors: string[] | null;
 }
 
 function formFrom(tags: GarmentTags | null): FormState {
@@ -55,6 +59,7 @@ function formFrom(tags: GarmentTags | null): FormState {
     name: tags?.name ?? '',
     brand: tags?.brand ?? '',
     season: tags ? (tags.season ?? []) : null,
+    other_colors: tags ? otherColors(tags.primary_color, tags.colors) : null,
   };
 }
 
@@ -72,6 +77,18 @@ export function changedFields(start: FormState, current: FormState): GarmentChan
     JSON.stringify([...current.season].sort()) !== JSON.stringify([...(start.season ?? [])].sort())
   ) {
     changes.season = current.season;
+  }
+  if (current.other_colors !== null) {
+    const main = (color: string) => (color === KEEP ? null : color);
+    const before = main(start.primary_color);
+    Object.assign(
+      changes,
+      colorChanges(
+        { primary_color: before, colors: start.other_colors },
+        main(current.primary_color) ?? before,
+        current.other_colors,
+      ),
+    );
   }
   return changes;
 }
@@ -111,7 +128,7 @@ export function GarmentEditDialog({
   const garmentKey = garments.map((g) => g.group_id).join(',');
   useEffect(() => {
     if (!open) return;
-    const initial = formFrom(single ? primaryPhoto(single).tags : null);
+    const initial = formFrom(single ? (primaryPhoto(single).tags ?? {}) : null);
     setStart(initial);
     setForm(initial);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on open or another garment
@@ -207,6 +224,14 @@ export function GarmentEditDialog({
             </div>
           )}
         </div>
+
+        {form.other_colors !== null && (
+          <OtherColorsPicker
+            primary={form.primary_color === KEEP ? null : form.primary_color}
+            value={form.other_colors}
+            onChange={(colors) => set('other_colors', colors)}
+          />
+        )}
 
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">{t('fields.season')}</legend>

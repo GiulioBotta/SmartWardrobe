@@ -32,7 +32,7 @@ export function TodayHeading({ today }: { today: string }) {
   const weather = useWeatherLine();
   return (
     <div>
-      <h1 className="font-serif text-3xl tracking-tight">{dayTitle(today, locale)}</h1>
+      <h1 className="font-display text-3xl">{dayTitle(today, locale)}</h1>
       {weather && <p className="mt-1 text-muted-foreground">{weather}</p>}
     </div>
   );

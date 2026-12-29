@@ -1,31 +1,17 @@
 'use client';
 
 import { useTransition } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useLocale } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { Check, Globe } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import {
-  LOCALE_COOKIE,
-  LOCALE_COOKIE_MAX_AGE,
-  LOCALE_METADATA,
-  SUPPORTED_LOCALES,
-  type SupportedLocale,
-} from '@/lib/i18n/locales';
+import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, type SupportedLocale } from '@/lib/i18n/locales';
 
-export function LocaleSwitcher() {
-  const t = useTranslations('nav');
+// Fork: the globe button is gone; the languages are listed in the profile menu.
+export function useChangeLocale(): (locale: SupportedLocale) => void {
   const currentLocale = useLocale();
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
 
-  const handleChange = (nextLocale: SupportedLocale) => {
+  return (nextLocale) => {
     if (nextLocale === currentLocale) return;
 
     // The cookie is what the server reads on the next render, so it must be set before the
@@ -36,27 +22,4 @@ export function LocaleSwitcher() {
       router.refresh();
     });
   };
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={t('changeLanguage')} disabled={isPending}>
-          <Globe className="h-5 w-5" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {SUPPORTED_LOCALES.map((locale) => (
-          <DropdownMenuItem
-            key={locale}
-            onClick={() => handleChange(locale)}
-            lang={locale}
-            className="flex items-center justify-between gap-3"
-          >
-            <span>{LOCALE_METADATA[locale].nativeName}</span>
-            {locale === currentLocale && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
 }

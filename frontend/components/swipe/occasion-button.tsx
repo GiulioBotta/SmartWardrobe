@@ -39,7 +39,7 @@ export function OccasionButton({ occasion, extraOccasions, disabled, onChange }:
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-serif text-xl font-normal">{t('occasion')}</DialogTitle>
+          <DialogTitle className="font-display text-xl">{t('occasion')}</DialogTitle>
           <DialogDescription>{t('occasionHint')}</DialogDescription>
         </DialogHeader>
         <OccasionChips

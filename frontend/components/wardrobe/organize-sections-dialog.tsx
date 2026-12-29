@@ -242,7 +242,7 @@ export function OrganizeSectionsDialog({ open, onOpenChange, onNewCollection }: 
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-serif text-2xl font-normal">{t('organize.title')}</DialogTitle>
+            <DialogTitle className="font-display text-2xl">{t('organize.title')}</DialogTitle>
             <DialogDescription>{t('organize.description')}</DialogDescription>
           </DialogHeader>
 

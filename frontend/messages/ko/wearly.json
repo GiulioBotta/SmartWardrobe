@@ -6,11 +6,11 @@
     "more": "More",
     "inbox": "To review",
     "analytics": "Insights",
-    "settings": "Settings"
+    "settings": "Settings",
+    "profile": "프로필 및 더보기"
   },
   "today": {
     "question": "What are you wearing today?",
-    "nothingYet": "Nothing logged yet",
     "suggest": "Suggest an outfit",
     "pick": "I'll pick",
     "repeat": "Wear a look again",
@@ -19,8 +19,6 @@
     "changedMind": "마음이 바뀌었어요",
     "wearUndone": "오늘 기록에서 뺐어요",
     "undoFailed": "취소하지 못했어요",
-    "proposedTitle": "Here's today's suggestion",
-    "wearIt": "Wearing it today",
     "skip": "Skip",
     "pickTitle": "Pick the pieces",
     "pickHint": "Tap what you have on, then choose the occasion and save.",
@@ -29,13 +27,22 @@
     "nothingToRepeat": "No outfits worn in the last 14 days.",
     "noItems": "The wardrobe is empty: upload some items first.",
     "close": "Close",
-    "recentTitle": "Recently worn",
-    "inboxReminder": "{count, plural, one {# photo to review} other {# photos to review}}"
+    "inboxReminder": "{count, plural, one {# photo to review} other {# photos to review}}",
+    "preparing": "오늘의 코디를 준비하고 있어요",
+    "more": "다른 코디 보기",
+    "allSeen": "오늘의 추천은 이미 모두 봤어요.",
+    "week": "최근 7일",
+    "noOutfitThatDay": "{day}: 기록된 코디 없음"
   },
   "outfits": {
     "tabs": {
       "looks": "Looks",
       "history": "History"
     }
+  },
+  "cutout": {
+    "usePhoto": "전체 사진 사용",
+    "useCutout": "배경을 뺀 이미지 사용",
+    "failed": "이미지를 변경하지 못했어요"
   }
 }

@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Route } from '@playwright/test';
+import { expect, test, type Page, type Route } from '../fixtures';
 
 // The swipe screen on a phone with Safari's bars showing (375x660). Every /outfits call is
 // answered here, so nothing is generated, worn or skipped in the dev data.
@@ -39,16 +39,23 @@ function look(n: number, title: string, pieces: Piece[], extra: Record<string, u
 }
 type Look = ReturnType<typeof look>;
 
-/** Answers every /outfits call; returns the writes it received, in order. */
+/** Answers every /outfits call, keeping what was proposed; returns the writes, in order. */
 async function fakeOutfits(page: Page, batches: (Look[] | { status: number; detail: string })[]) {
   const writes: string[] = [];
   let worn: Look | null = null;
+  let served = 0;
   const all = () => batches.flatMap((b) => (Array.isArray(b) ? b : []));
+  const status = new Map<string, string>();
+  const proposed = () =>
+    batches
+      .slice(0, served)
+      .flatMap((b) => (Array.isArray(b) ? b : []))
+      .map((o) => ({ ...o, status: status.get(o.id) ?? 'pending' }));
   await page.route(/\/api\/v1\/outfits(\/|\?|$)/, async (route: Route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname.replace('/api/v1/outfits', '');
     if (request.method() === 'GET' && path === '') {
-      const today = new URL(request.url()).searchParams.get('source') ? [] : worn ? [worn] : [];
+      const today = new URL(request.url()).searchParams.get('source') ? proposed() : worn ? [worn] : [];
       return route.fulfill({ json: { outfits: today, total: today.length, page: 1, page_size: 100, has_more: false } });
     }
     if (request.method() === 'GET' && path.endsWith('/swap-options')) {
@@ -66,6 +73,8 @@ async function fakeOutfits(page: Page, batches: (Look[] | { status: number; deta
       worn = { ...target, feedback: { worn_at: target.scheduled_for, actually_worn: true } as never };
     }
     if (request.method() === 'DELETE') worn = null;
+    if (target && (path.endsWith('/skip') || request.method() === 'DELETE')) status.set(target.id, 'skipped');
+    if (target && path.endsWith('/accept')) status.set(target.id, 'accepted');
     if (request.method() === 'PATCH' && target) {
       const ids: string[] = request.postDataJSON().items;
       const items = ids.map((id) => target.items.find((i) => i.id === id) ?? { ...target.items[0], ...drawnPiece(77), name: 'E2E ricambio' });
@@ -73,7 +82,6 @@ async function fakeOutfits(page: Page, batches: (Look[] | { status: number; deta
     }
     return route.fulfill({ json: target ?? {} });
   });
-  let served = 0;
   return writes;
 }
 
@@ -104,8 +112,17 @@ test('Oggi leads to the pile: discard, undo, change a piece, wear, change of min
   const [a, b, c] = [1, 2, 3].map((n) => look(n, `E2E look ${n}`, [drawnPiece(n * 10), drawnPiece(n * 10 + 1), drawnPiece(n * 10 + 2)]));
   const writes = await fakeOutfits(page, [[a, b, c]]);
   await login(page);
-  await page.getByRole('link', { name: 'Proponimi un outfit' }).click();
+  await expect(page.getByRole('heading', { name: 'E2E look 1' })).toBeVisible();
+  // The pieces take the height the page has left, and what to do stays above the bottom bar.
+  const pieces = (await page.getByTestId('outfit-composition').boundingBox())!;
+  expect(pieces.height).toBeGreaterThan(200);
+  const bar = (await page.locator('nav.fixed').boundingBox())!;
+  const byHand = (await page.getByRole('button', { name: 'Scelgo io' }).boundingBox())!;
+  expect(byHand.y + byHand.height).toBeLessThanOrEqual(bar.y);
+  await page.getByRole('link', { name: 'Vedi altri' }).click();
   await expect(card(page).getByText('E2E look 1')).toBeVisible();
+  // The pile is the one Oggi asked for: a second request would cost quota.
+  expect(writes).toEqual(['POST /suggest-options']);
 
   // A short drag springs back.
   await swipe(page, 40, 0);
@@ -160,11 +177,11 @@ test('works from the keyboard and leaves the keys to an open dialog', async ({ p
 });
 
 test('says why there is nothing to show', async ({ page }) => {
+  await login(page);
   await fakeOutfits(page, [
     { status: 503, detail: 'Daily quota used up' },
     { status: 400, detail: 'Not enough items in wardrobe' },
   ]);
-  await login(page);
   await page.goto('/dashboard/swipe');
   await expect(page.getByTestId('swipe-failed')).toContainText('Daily quota used up');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/failed.png` });
@@ -200,15 +217,18 @@ test('fits a short phone screen without scrolling, with 3 to 6 whole photos', as
   const items: Piece[] = found.ok() ? (await found.json()).items : [];
   const photos = items.filter((i) => i.thumbnail_url);
   const pieces = (from: number, count: number): Piece[] =>
-    Array.from({ length: count }, (_, i) => photos[(from + i * 3) % Math.max(1, photos.length)] ?? drawnPiece(from + i))
-      .map((p, i) => ({ ...p, id: uuid(from * 10 + i) }));
+    Array.from({ length: count }, (_, i) => photos[(from + i * 3) % Math.max(1, photos.length)] ?? drawnPiece(from + i));
   const title = 'Eleganza serale con maglione nero, cappotto e scarpe in pelle';
   const looks = [3, 4, 5, 6].map((count) => look(count, title, pieces(count, count)));
   await fakeOutfits(page, [looks]);
 
+  // Laid out, or in a grid when there is no place for every piece. The ids are the real ones, so
+  // the garments are the real cutouts.
+  const shown = card(page).locator('[data-testid="outfit-composition"] > div, [data-testid="swipe-piece"]');
+
   await page.goto('/dashboard/swipe');
   for (const count of [3, 4, 5, 6]) {
-    await expect(card(page).getByTestId('swipe-piece')).toHaveCount(count);
+    await expect(shown).toHaveCount(count);
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(350);
     for (const [name, size] of [['375x660', PHONE], ['1280x800', { width: 1280, height: 800 }]] as const) {
@@ -232,7 +252,10 @@ test('fits a short phone screen without scrolling, with 3 to 6 whole photos', as
       }).length;
       const images = [...cardBox.querySelectorAll('img')].map((img) => {
         const r = img.getBoundingClientRect();
-        return { side: Math.min(r.width, r.height), skew: Math.abs(r.width / r.height - img.naturalWidth / img.naturalHeight) };
+        // object-fit: contain never stretches or crops; without it the box must have the photo's shape.
+        const contained = getComputedStyle(img).objectFit === 'contain';
+        const skew = contained ? 0 : Math.abs(r.width / r.height - img.naturalWidth / img.naturalHeight);
+        return { side: Math.min(r.width, r.height), skew, loaded: img.naturalWidth > 0 };
       });
       return {
         scrolls: document.documentElement.scrollHeight > window.innerHeight,
@@ -245,6 +268,7 @@ test('fits a short phone screen without scrolling, with 3 to 6 whole photos', as
     expect(report).toMatchObject({ scrolls: false, buttonsVisible: true, outside: 0 });
     expect(report.buttonHeight).toBeGreaterThanOrEqual(44);
     for (const image of report.images) {
+      expect(image.loaded).toBe(true);
       expect(image.skew).toBeLessThan(0.05);
       expect(image.side).toBeGreaterThan(80);
     }
@@ -256,7 +280,7 @@ test('fits a short phone screen without scrolling, with 3 to 6 whole photos', as
       await page.waitForTimeout(300);
       await page.screenshot({ path: `${SHOTS}/worn.png` });
       await page.getByRole('button', { name: 'Ho cambiato idea' }).click();
-      await expect(card(page).getByTestId('swipe-piece')).toHaveCount(4);
+      await expect(shown).toHaveCount(4);
       await page.getByRole('button', { name: 'Modifica' }).click();
       await page.waitForTimeout(300);
       await page.screenshot({ path: `${SHOTS}/editing.png` });

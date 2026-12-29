@@ -6,11 +6,11 @@
     "more": "More",
     "inbox": "To review",
     "analytics": "Insights",
-    "settings": "Settings"
+    "settings": "Settings",
+    "profile": "Profile and more"
   },
   "today": {
     "question": "What are you wearing today?",
-    "nothingYet": "Nothing logged yet",
     "suggest": "Suggest an outfit",
     "pick": "I'll pick",
     "repeat": "Wear a look again",
@@ -19,8 +19,6 @@
     "changedMind": "I changed my mind",
     "wearUndone": "Removed from what you wore today",
     "undoFailed": "Couldn't undo it",
-    "proposedTitle": "Here's today's suggestion",
-    "wearIt": "Wearing it today",
     "skip": "Skip",
     "pickTitle": "Pick the pieces",
     "pickHint": "Tap what you have on, then choose the occasion and save.",
@@ -29,13 +27,22 @@
     "nothingToRepeat": "No outfits worn in the last 14 days.",
     "noItems": "The wardrobe is empty: upload some items first.",
     "close": "Close",
-    "recentTitle": "Recently worn",
-    "inboxReminder": "{count, plural, one {# photo to review} other {# photos to review}}"
+    "inboxReminder": "{count, plural, one {# photo to review} other {# photos to review}}",
+    "preparing": "Getting today's outfit ready",
+    "more": "See others",
+    "allSeen": "You've already seen today's suggestions.",
+    "week": "The last seven days",
+    "noOutfitThatDay": "{day}: no outfit logged"
   },
   "outfits": {
     "tabs": {
       "looks": "Looks",
       "history": "History"
     }
+  },
+  "cutout": {
+    "usePhoto": "Use the whole photo",
+    "useCutout": "Use the cutout",
+    "failed": "Couldn't change the picture"
   }
 }

@@ -54,11 +54,11 @@ export default function DashboardLayout({
 
   return (
     <LightboxProvider>
-      <div className="min-h-screen bg-background">
+      <div className="field min-h-screen">
         <Sidebar />
         <div className="lg:pl-72">
           <Header />
-          <main className="py-6 px-4 sm:px-6 lg:px-8 pb-20 lg:pb-6 overflow-x-hidden">
+          <main className="pb-[calc(5rem+var(--safe-bottom))] pt-2 px-4 sm:px-6 lg:px-8 lg:pb-6 overflow-x-hidden">
             {children}
           </main>
         </div>

@@ -22,6 +22,8 @@ export const queryKeys = {
   authUser: ['auth-user'] as const,
   userProfile: ['user-profile'] as const,
   features: ['features'] as const,
+  // Fork: garments without their background.
+  cutouts: ['item-cutouts'] as const,
   weather: ['weather'] as const,
   preferences: ['preferences'] as const,
   family: ['family'] as const,
@@ -46,6 +48,10 @@ export const queryKeys = {
     item: (itemId: string) => [...WEAR_HISTORY, itemId] as const,
     list: (itemId: string, limit: number) => [...WEAR_HISTORY, itemId, limit] as const,
   },
+
+  // Fork: the home's daily request for proposals. Outside OUTFITS on purpose: refreshing the lists
+  // must not ask the AI again.
+  todayProposals: (day: string) => ['today-proposals', day] as const,
 
   outfits: {
     all: OUTFITS,

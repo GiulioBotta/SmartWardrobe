@@ -5,6 +5,7 @@ from arq import cron
 from app.config import get_settings
 from app.logging_config import configure_logging
 from app.workers.background_removal import remove_item_background_job
+from app.workers.cutouts import cut_pending_items_job, sweep_cutout_files_job
 from app.workers.db import close_db, init_db
 from app.workers.embeddings import embed_pending_items_job
 from app.workers.queues import IMAGE_QUEUE
@@ -52,6 +53,10 @@ class ImageWorkerSettings:
     cron_jobs = [
         cron(embed_pending_items_job, minute=set(range(0, 60, 2))),
         cron(recover_upload_batches, minute=set(range(5, 60, 10))),
+        # Fork: garments without their background (GARMENT_CUTOUTS_ENABLED), on the minutes the
+        # embeddings leave free.
+        cron(cut_pending_items_job, minute=set(range(1, 60, 2))),
+        cron(sweep_cutout_files_job, minute=58),
     ]
 
     on_startup = startup

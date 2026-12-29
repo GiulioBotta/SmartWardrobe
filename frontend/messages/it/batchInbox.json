@@ -64,6 +64,7 @@
   "fields": {
     "type": "Tipo",
     "color": "Colore principale",
+    "otherColors": "Altri colori",
     "pattern": "Fantasia",
     "material": "Materiale",
     "formality": "Formalità",
